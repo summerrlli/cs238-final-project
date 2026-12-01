@@ -1,16 +1,16 @@
 {
   "inputs": {
     "ablation": {
-      "path": "/private/tmp/claude-501/-Users-jolieli/004d85a1-d46f-4261-9299-c583471c7442/scratchpad/ablation_episodes.csv",
+      "path": "results/ablation/episodes.csv",
       "rows": 9000,
       "policies": [
         "commitment_full",
         "commitment_no_term"
       ],
-      "sha256": "5d2c0b67f15ef8a045ebf335b217ad3dc58f474d1d01d3053e7a184404dbacdb"
+      "sha256": "eaf972dea48239330d896264fb4e3ad4cde6533f294a57b46eab5f7e205bfbf8"
     },
     "baseline": {
-      "path": "/Users/jolieli/cs238-final-project/results/baseline_sweep/episodes.csv",
+      "path": "/Users/julih/Documents/cs238-final-project/results/baseline_sweep/episodes.csv",
       "rows": 13500,
       "policies": [
         "info_age_3",
@@ -20,7 +20,7 @@
       "sha256": "2e776d735487fa5a475785abaed9201abf1b06d16c283d728416f3938897edba"
     },
     "planner": {
-      "path": "/private/tmp/claude-501/-Users-jolieli/004d85a1-d46f-4261-9299-c583471c7442/scratchpad/planner_episodes.csv",
+      "path": "results/planner/episodes.csv",
       "rows": 4500,
       "policies": [
         "belief_planner"
