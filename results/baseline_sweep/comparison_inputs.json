@@ -18,6 +18,14 @@
         "periodic_3"
       ],
       "sha256": "2e776d735487fa5a475785abaed9201abf1b06d16c283d728416f3938897edba"
+    },
+    "planner": {
+      "path": "/private/tmp/claude-501/-Users-jolieli/004d85a1-d46f-4261-9299-c583471c7442/scratchpad/planner_episodes.csv",
+      "rows": 4500,
+      "policies": [
+        "belief_planner"
+      ],
+      "sha256": "cd3e260ff1e89ed8b1291d33c214e9a92050dc7d17c25bb540ed29d7f600446a"
     }
   },
   "reference": "commitment_full",
@@ -25,7 +33,8 @@
     "never_query",
     "periodic_3",
     "info_age_3",
-    "commitment_no_term"
+    "commitment_no_term",
+    "belief_planner"
   ],
   "bootstrap": {
     "seed": 20261130,
