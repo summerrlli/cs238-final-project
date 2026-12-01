@@ -4,27 +4,31 @@
 
 This project studies when a hospital delivery robot should verify that its task is still valid. A request may stay active, be redirected to another unit, or become invalid while the robot travels. Each verification costs something, and its reply arrives after a delay. The reply reports the request's status at the time the query was sent. The central question is whether verification decisions improve when they account for an upcoming commitment segment, where turning back is expensive.
 
-## Current status (Nov 10)
+## Current status (Nov 30)
 
 **Implemented and tested:**
 
-- The request-status model.
-- A discrete-time delivery simulator on a small synthetic graph.
-- Three simple baselines: never query, periodic query, and an information-age threshold.
-- A 20-scenario paired pilot.
+- The request-status model and a discrete-time delivery simulator on a small synthetic graph.
+- Three baselines: never query, periodic query, and an information-age threshold.
+- The commitment-aware query rule (proposal Eq. 2) with an info-age fallback (`commitment_policy.py`), plus the commitment-term ablation (`run_ablation.py`).
+- An exact finite-horizon belief-state planner (`belief_planner.py`, `run_planner_benchmark.py`).
+- A full comparison over 3 delay profiles x 3 reversal costs x 500 paired seeds (`combine_experiment_results.py`).
 
-**Not implemented:** the commitment-aware query rule (proposal Eq. 2) and the belief-state reference planner.
-
-See `progress_evidence.md` for test output and pilot numbers.
+**Commitment rule and its fallback.** Eq. 2 only checks before the robot enters J3-J4, and its delta assumes a missed change is still found later. Without a fallback the rule never queried in 6 of 9 settings and delivered to the wrong place whenever it missed a change. Both ablation arms therefore also query when the newest information is more than 3 steps old, so the ablation measures what the commitment term adds on top of info-age checking. The Eq.-2-only results are kept at commit `3042839`.
 
 ```bash
-python -m pytest -v     # 73 tests
-python demo.py          # graph, belief example, 4 hand-checkable traces
-python pilot.py         # writes results/pilot_episodes.csv, results/pilot_summary.json
-python plot_graph.py    # writes figures/hospital_graph.png
+python -m pytest -q                  # all tests
+python demo.py                       # graph, belief example, 4 hand-checkable traces
+python pilot.py                      # 20-scenario pilot -> results/
+python plot_graph.py                 # figures/hospital_graph.png
+python run_ablation.py               # results/ablation/ (9,000 rows)
+python run_baseline_sweep.py         # results/baseline_sweep/episodes.csv (13,500 rows)
+python run_planner_benchmark.py      # results/planner/ (4,500 rows)
+python combine_experiment_results.py --ablation-csv results/ablation/episodes.csv \
+    --planner-csv results/planner/episodes.csv   # results/baseline_sweep/comparison_tables.md
 ```
 
-Requirements: Python 3, NumPy, pytest, and Matplotlib (only for the figure). Everything runs on a CPU.
+Requirements: Python 3.10+, NumPy, pytest, and Matplotlib (for figures). Everything runs on a CPU.
 
 ## Files
 
