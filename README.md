@@ -95,3 +95,20 @@ T_Z = [[0.85, 0.10, 0.05],    # ACT can stay, be redirected, or become invalid
 These numbers are synthetic, not hospital data. `[1,0,0] T_Z^2 = [0.7225, 0.175, 0.1025]`.
 
 Reports are exact about the status at τ, and delays are independent of `z`. The robot's actions do not affect the request.
+
+## Baseline sweep and comparison (branch `experiments/baseline-sweep`)
+
+`run_baseline_sweep.py` runs `NeverQuery()`, `PeriodicQuery(3)`, and `InfoAgeQuery(3)` with the same settings as `run_ablation.py` on `experiments/ablation` (commit 3042839): horizon 20, `T_Z`, seeds 1000–1499, reversal costs 0/10/20, and delay profiles `immediate={0:1.0}`, `default=DELAY_PROBS`, `fixed_3={3:1.0}`. One scenario per (delay profile, seed) is shared by every policy and reversal cost. The output, `results/baseline_sweep/episodes.csv`, has 13,500 rows and uses the ablation CSV header.
+
+`combine_experiment_results.py` pairs `commitment_full` with each comparator by (delay profile, reversal cost, seed). It reports the mean reward difference with a 95% paired bootstrap interval (2000 resamples, seed 20261130, the same as the ablation), plus correct and incorrect delivery rates, queries, and reversals. Decision timings are left out unless `--compare-timing` is passed, which is only valid when every CSV came from the same machine.
+
+```bash
+python run_baseline_sweep.py --smoke     # seeds 0-19 -> results/baseline_sweep/smoke/ (not committed)
+python run_baseline_sweep.py             # seeds 1000-1499 -> results/baseline_sweep/episodes.csv
+git fetch origin experiments/ablation
+git show 3042839:results/ablation/episodes.csv > ablation_episodes.csv
+python combine_experiment_results.py --ablation-csv ablation_episodes.csv
+python combine_experiment_results.py --ablation-csv ablation_episodes.csv --planner-csv <planner episodes.csv>
+```
+
+Outputs in `results/baseline_sweep/`: `paired_comparison.csv`, `policy_summary.csv`, `comparison_tables.md`, `paired_comparison.png`, and `comparison_inputs.json` (input row counts and SHA-256 hashes).
