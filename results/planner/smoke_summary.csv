@@ -1,0 +1,2 @@
+delay_profile,reversal_cost,episodes,mean_reward,reward_ci_low,reward_ci_high,exact_expected_reward,correct_delivery_rate,incorrect_delivery_rate,queries,reversals,decision_ms_per_episode,setup_ms
+default,10,20,60.4,36.36242635941981,84.43757364058018,30.536937837396493,0.75,0.1,1.65,0.0,0.11286245000000002,290.741458
