@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "ablation": {
+      "path": "/private/tmp/claude-501/-Users-jolieli/004d85a1-d46f-4261-9299-c583471c7442/scratchpad/ablation_episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "commitment_full",
+        "commitment_no_term"
+      ],
+      "sha256": "5d2c0b67f15ef8a045ebf335b217ad3dc58f474d1d01d3053e7a184404dbacdb"
+    },
+    "baseline": {
+      "path": "/Users/jolieli/cs238-final-project/results/baseline_sweep/episodes.csv",
+      "rows": 13500,
+      "policies": [
+        "info_age_3",
+        "never_query",
+        "periodic_3"
+      ],
+      "sha256": "2e776d735487fa5a475785abaed9201abf1b06d16c283d728416f3938897edba"
+    },
+    "planner": {
+      "path": "/private/tmp/claude-501/-Users-jolieli/004d85a1-d46f-4261-9299-c583471c7442/scratchpad/planner_episodes.csv",
+      "rows": 4500,
+      "policies": [
+        "belief_planner"
+      ],
+      "sha256": "cd3e260ff1e89ed8b1291d33c214e9a92050dc7d17c25bb540ed29d7f600446a"
+    }
+  },
+  "reference": "commitment_full",
+  "comparators": [
+    "never_query",
+    "periodic_3",
+    "info_age_3",
+    "commitment_no_term",
+    "belief_planner"
+  ],
+  "bootstrap": {
+    "seed": 20261130,
+    "draws": 2000
+  },
+  "timing_compared": false
+}
