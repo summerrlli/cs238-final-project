@@ -1,0 +1,4 @@
+graph_size,layouts,paired_episodes,pomcp_mean_reward,exact_mean_reward,pomcp_minus_exact,crossed_ci95_low,crossed_ci95_high,pomcp_correct_delivery_rate,exact_correct_delivery_rate,pomcp_decision_ms_per_episode
+20,10,2000,1.3335,29.425,-28.0915,-33.803962500000004,-22.717475,0.2965,0.4735,177.217820404
+50,10,2000,-3.6955,25.117,-28.8125,-35.054425,-23.149375,0.2625,0.4405,311.963346319
+100,10,2000,-5.614,26.6305,-32.2445,-39.378125,-25.3832875,0.2485,0.453,966.7909487585

@@ -1,0 +1,34 @@
+% Requires graphicx. Place urgency_workshop.pdf beside the main LaTeX file.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{urgency_workshop.pdf}
+  \caption{\textbf{Urgency changes checking behavior and delivery timing.}
+    Panels A and B show the share of all episodes with a correct delivery to
+    either destination by each step. Panel C shows the share with at least
+    one visit, query, or wait with an outstanding reply at the hedge point
+    one step from J2 toward ALT. Pending status is measured before the wait
+    action. Immediate replies leave no outstanding reply at a decision.
+    Each condition uses the same 500 scenario seeds, a 20-step horizon,
+    query cost 2, and reversal cost 10. The lateness charge applies to
+    steps that end with a valid request.}
+  \label{fig:workshop-urgency}
+\end{figure*}
+
+\paragraph{Urgency and delayed replies.}
+On the simulated hospital graph, raising the per-step lateness charge
+from 0 to 2 reduced hedge queries from 500 to 0 of 500 episodes with
+immediate replies (Figure~\ref{fig:workshop-urgency}). With default delays,
+175 of 500 episodes included a hedge query at either charge, and episodes
+with a pending-reply wait at the hedge changed from 215 to 214. Under
+immediate replies, correct deliveries by step 10 rose from 193 to 224,
+while correct deliveries by the 20-step horizon fell from 274 to 257.
+The step-10 comparison is exploratory. Under default delays, 180 episodes
+delivered correctly by step 10 in each setting, and correct deliveries by
+the horizon changed from 241 to 240.
+
+\paragraph{One-query control.}
+At the selected J2 decision state in a separate matched-delay probe, the
+first action changed from moving toward J3 under law~A to querying under
+law~B when multiple queries were permitted. With one query available and
+the option to defer it, moving toward J3 was optimal under both laws,
+with the J4--ALT detour open or removed.

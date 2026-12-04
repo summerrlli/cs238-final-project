@@ -1,0 +1,65 @@
+{
+  "immediate": {
+    "belief_histories": 590,
+    "quantile_probes": 3423,
+    "scripted_replays": 192,
+    "paired_steps": 2160,
+    "outcomes": {
+      "delivered_correct_ED": 18,
+      "wrong_destination": 36,
+      "delivered_invalid": 72,
+      "delivered_correct_ALT": 18,
+      "abandoned_valid": 12,
+      "returned_after_invalid": 12,
+      "timeout": 24
+    },
+    "reversals": 48,
+    "reports_by_delay": {
+      "0": 144
+    },
+    "reports_with_changed_status": 0
+  },
+  "default": {
+    "belief_histories": 2024,
+    "quantile_probes": 219072,
+    "scripted_replays": 768,
+    "paired_steps": 8640,
+    "outcomes": {
+      "delivered_correct_ED": 72,
+      "wrong_destination": 144,
+      "delivered_invalid": 288,
+      "delivered_correct_ALT": 72,
+      "abandoned_valid": 48,
+      "returned_after_invalid": 48,
+      "timeout": 96
+    },
+    "reversals": 192,
+    "reports_by_delay": {
+      "0": 144,
+      "1": 120,
+      "2": 120,
+      "3": 96
+    },
+    "reports_with_changed_status": 30
+  },
+  "fixed_3": {
+    "belief_histories": 1430,
+    "quantile_probes": 82191,
+    "scripted_replays": 192,
+    "paired_steps": 2160,
+    "outcomes": {
+      "delivered_correct_ED": 18,
+      "wrong_destination": 36,
+      "delivered_invalid": 72,
+      "delivered_correct_ALT": 18,
+      "abandoned_valid": 12,
+      "returned_after_invalid": 12,
+      "timeout": 24
+    },
+    "reversals": 48,
+    "reports_by_delay": {
+      "3": 96
+    },
+    "reports_with_changed_status": 12
+  }
+}

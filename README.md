@@ -60,6 +60,8 @@ The main grid is 3 delay profiles (`immediate={0:1}`, `default=DELAY_PROBS`, `fi
 
 **Paired comparisons.** `combine_experiment_results` pairs `commitment_full` with each comparator by (delay profile, reversal cost, seed). It reports the mean reward difference with a 95% paired bootstrap interval (2,000 resamples, seed 20261130, as in the ablation), plus delivery rates, queries and reversals. Every input must have the shared header, all 9 cells and seeds 1000–1499, and unique policy names; `PATH@SUFFIX` renames one file's policies (used to keep the two v2 runs apart). `results/combined/` covers every main-grid result; `results/baseline_sweep/` keeps the Nov 30 comparison. Lateness, scaling, sensitivity and DESPOT (whose 1,000-exploration run covers one cost) use other grids and are reported separately. Decision timings are compared only with `--compare-timing`, and only when every CSV came from the same machine.
 
+The [solver audit](results/solver_audit/README.md) covers direct paired DESPOT comparisons and fresh-scenario confirmation. The [scaling follow-up](results/scaling/solvers/README.md) records the 30-layout POMCP sweep and the 50-node SARSOP pilot. The [urgency figure package](workshop_followup/summer/README.md) reproduces the workshop figure and outcome counts.
+
 ## Reproducing results
 
 1. Set up Python 3.10+ with the pinned packages in `requirements.txt` (numpy 2.5.5, matplotlib 3.11.2, pytest 9.2.0). Everything runs on a CPU.
