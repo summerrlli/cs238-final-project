@@ -1,0 +1,32 @@
+% Experimental setup. Numbers come from the run scripts in the repository;
+% hardware from ENVIRONMENT.md.
+
+\paragraph{Grid and seeds.}
+Every policy runs on the same 9 settings: three reply-delay profiles
+(immediate, $D=0$; default, $P(D=0,1,2,3) = (0.4, 0.3, 0.2, 0.1)$; and
+fixed, $D=3$) crossed with reversal costs $c_{\mathrm{rev}} \in \{0, 10, 20\}$.
+The horizon is 20 steps. Each setting uses evaluation seeds 1000--1499
+(500 episodes); seeds 0--19 were used only for debugging. A seed fixes the
+whole status trajectory $z_0,\dots,z_{20}$ and the delay of the robot's
+first, second, \dots{} query, so all policies and reversal costs face the same
+request changes and the same delay sequence (a paired design). This gives
+4,500 episodes per policy.
+
+\paragraph{Metrics.}
+We report mean total reward, the correct-delivery rate (ED while active or
+ALT while redirected), the incorrect-delivery rate (wrong destination, or
+delivery after the request became invalid), the mean number of queries, and
+the mean number of reversals on the commitment segment.
+
+\paragraph{Statistics.}
+Policies are compared on the same seeds. For each setting we report the mean
+paired reward difference with a 95\% percentile bootstrap interval over
+seeds (2,000 resamples, fixed random seed, the same resamples for every
+setting and comparison).
+
+\paragraph{Hardware and timing.}
+All runs are single-threaded on one machine: an Apple M2 laptop (4
+performance and 4 efficiency cores, 8\,GB RAM, macOS 26.5) with Python 3.13
+and NumPy 2.5. Decision time is the wall-clock time spent inside a policy's
+action selection, summed over an episode. The planner's one-time value-table
+construction for each setting is timed separately.

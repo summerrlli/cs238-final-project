@@ -1,2 +1,0 @@
-delay_profile,reversal_cost,time_limit_s,states,solver_time_s,lower_bound,upper_bound,exact_value,alpha_vectors,exact_discounted_value
-default,10,10,4955,16.35,30.3522,34.3082,30.536937837396493,2882,30.510360181651837

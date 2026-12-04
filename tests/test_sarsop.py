@@ -1,13 +1,13 @@
-"""Tests for sarsop_baseline.py (the solver binary itself is not needed).
+"""Tests for sarsop_baseline.py. The SARSOP binary is not needed.
 Run: python -m pytest -q tests/test_sarsop.py"""
 
 import numpy as np
 import pytest
 
-from belief_planner import BeliefPlanner
-from request_model import ACT, DELAY_PROBS, RED
-from sarsop_baseline import END, NONE, FlatModel, parse_bounds
-from simulator import ED, MOVE, QUERY, WAIT, Action, HospitalGraph, Position, RewardConfig
+from cs238.belief_planner import BeliefPlanner
+from cs238.request_model import ACT, DELAY_PROBS, RED
+from cs238.sarsop_baseline import END, NONE, FlatModel, parse_bounds
+from cs238.simulator import ED, MOVE, QUERY, WAIT, Action, HospitalGraph, Position, RewardConfig
 
 H = 20
 GRAPH = HospitalGraph()
@@ -26,10 +26,7 @@ def planner_action(p, t, pos, s, tau, tp):
 @pytest.mark.parametrize("profile", PROFILES)
 @pytest.mark.parametrize("gamma", [1.0, 0.9])
 def test_flat_model_reproduces_planner_value_exactly(profile, gamma):
-    """Run the exact planner's policy inside the flat model, propagating the
-    whole distribution (no sampling). Its expected (discounted) return must
-    equal the planner's own value V0, so the two models are the same POMDP
-    under the same discount convention as the exported file."""
+    """The planner's policy, run exactly in the flat model, earns V0. So both are the same POMDP."""
     delays = PROFILES[profile]
     rewards = RewardConfig(reversal_cost=10, lateness_cost=1.0)
     planner = BeliefPlanner(delays, rewards, H, discount=gamma)
@@ -101,8 +98,7 @@ def test_discounted_planner_matches_sarsop_reference_values():
 
 
 def test_neighbor_labels_describe_the_same_pomdp():
-    """Labelling moves by neighbour index gives the same reachable states and,
-    for every state, the same outcomes as the matching node-labelled move."""
+    """Neighbour-index move labels give the same states and outcomes as node labels."""
     rewards = RewardConfig(reversal_cost=10)
     by_node = FlatModel(GRAPH, DELAY_PROBS, rewards, H)
     by_nbr = FlatModel(GRAPH, DELAY_PROBS, rewards, H, move_labels="neighbors")
@@ -117,7 +113,7 @@ def test_neighbor_labels_describe_the_same_pomdp():
 
 
 def test_neighbor_labels_on_a_scaling_graph():
-    from scaling.graphs import COMMIT_EDGE, generate_graph
+    from experiments.scaling.graphs import COMMIT_EDGE, generate_graph
     graph = HospitalGraph(edges=generate_graph(20, 0), commit_edge=COMMIT_EDGE)
     fm = FlatModel(graph, {0: 1.0}, RewardConfig(reversal_cost=10), H, move_labels="neighbors")
     assert len(fm.actions) == max(len(graph.neighbors(n)) for n in graph.adj) + 2

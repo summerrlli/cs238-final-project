@@ -1,0 +1,48 @@
+% Related work. Every key is in references.bib and was checked against the
+% publisher record; see writeup/jolie/REPORT.md for the verification list.
+
+\paragraph{Value of information and active sensing.}
+Deciding whether an observation is worth its cost goes back to information
+value theory \citep{howard1966information}. \citet{krause2009optimal} study
+optimal selection of observations in graphical models, and
+\citet{memarzadeh2016value} analyse the value of inspection and monitoring in
+sequential decisions. In POMDPs, information gathering can be rewarded
+directly through belief-dependent rewards \citep{arayalopez2010pomdp} or
+information rewards for active perception \citep{spaan2015decision}. Our
+setting is narrower: one costly status query with a random reply delay, whose
+value depends on how close the robot is to an expensive-to-reverse segment.
+
+\paragraph{POMDP planning.}
+We use the standard POMDP formulation \citep{kaelbling1998planning}. Scalable
+solvers include QMDP \citep{littman1995learning}, which ignores the value of
+future information, point-based SARSOP \citep{kurniawati2008sarsop}, and online
+tree search with POMCP \citep{silver2010monte} and DESPOT
+\citep{somani2013despot,ye2017despot}. Our model has a small information
+state, so we can solve it exactly by finite-horizon value iteration and use
+the result as a reference for the heuristics.
+
+\paragraph{Delayed observations and age of information.}
+\citet{katsikopoulos2003markov} study MDPs whose observations and costs
+arrive with delays. Age of information measures how fresh status updates are
+\citep{kaul2012real,yates2021age}. Query age of information
+\citep{chiariotti2022query} targets pull-based updates sent on request, which
+match our robot's queries, and \citet{li2024sampling} combine age-aware sampling
+with a remote MDP. In our model each reply is timestamped: it reports the
+status when the query was sent, not when the reply arrives.
+
+\paragraph{Plan monitoring and execution.}
+Execution monitoring decides when a running plan should be checked or
+revised, for example by tracking the rationale behind planning decisions
+\citep{veloso1998rationale} or by monitoring whether a plan is still optimal
+\citep{fritz2007monitoring}. \citet{ingrand2017deliberation} survey deliberation
+for autonomous robots, including monitoring. We study the same question for a
+delivery task whose validity can change during execution.
+
+\paragraph{Hospital delivery robots.}
+Transport is a main use of hospital service robots
+\citep{ozkil2009service,holland2021service}. Related work covers scheduling
+autonomous mobile robots in hospitals under uncertainty
+\citep{cheng2023stochastic}, staff experience with delivery robots in a
+hospital \citep{birkhoff2024integrating}, and long-running indoor service
+robots \citep{veloso2015cobots}. We are not aware of work on when such a
+robot should re-verify a request before committing to part of its route.

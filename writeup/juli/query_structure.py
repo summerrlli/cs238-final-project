@@ -23,12 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from belief_planner import BeliefPlanner  # noqa: E402
-from request_model import ACT  # noqa: E402
-from run_planner_benchmark import (DELAY_PROFILES, EVALUATION_SEEDS, HORIZON,  # noqa: E402
-                                   REVERSAL_COSTS)
-from simulator import (J1, J2, J3, J4, QUERY, SUPPLY, HospitalGraph, Position,  # noqa: E402
-                       RewardConfig, make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner  # noqa: E402
+from cs238.request_model import ACT  # noqa: E402
+from cs238.simulator import (J1, J2, J3, J4, QUERY, SUPPLY, HospitalGraph, Position,  # noqa: E402
+                             RewardConfig, make_scenario, run_episode)
+from experiments.run_planner_benchmark import (DELAY_PROFILES, EVALUATION_SEEDS, HORIZON,  # noqa: E402
+                                               REVERSAL_COSTS)
 
 # The SUPPLY->ED route; the robot can first be at ROUTE[i] at t = i.
 ROUTE = [Position(SUPPLY), Position(J1), Position(J2), Position(J3), Position(J3, J4, 1),

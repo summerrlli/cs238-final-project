@@ -5,11 +5,11 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from belief_planner import BeliefPlanner
-from pomcp import POMCPPolicy
-from request_model import ACT, DELAY_PROBS, RED
-from simulator import (ED, J1, J2, J3, J4, MOVE, QUERY, WAIT, Action, HospitalGraph, Position,
-                       RewardConfig, make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner
+from cs238.pomcp import POMCPPolicy
+from cs238.request_model import ACT, DELAY_PROBS, RED
+from cs238.simulator import (ED, J1, J2, J3, J4, MOVE, QUERY, WAIT, Action, HospitalGraph, Position,
+                             RewardConfig, make_scenario, run_episode)
 
 H = 20
 GRAPH = HospitalGraph()
@@ -29,7 +29,7 @@ def test_root_sample_matches_exact_belief_without_pending():
 
 
 def test_root_sample_with_pending_reply():
-    """z_t marginal equals the exact belief; the reply has not arrived yet."""
+    """Sampled z_t matches the exact belief while the reply is still pending."""
     p = make(seed=2)
     t, s, tau, tp = 8, ACT, 2, 7  # reply sampled at 7, still pending at 8
     samples = [p.sample_root(t, s, tau, tp) for _ in range(20000)]
@@ -44,8 +44,7 @@ def test_root_sample_with_pending_reply():
 
 
 def test_generative_model_matches_simulator():
-    """A fixed action script, including a query, earns the same mean reward in
-    the POMCP model as in the real simulator (with lateness on)."""
+    """A fixed script with a query earns the same mean reward in the model and the simulator."""
     rewards = RewardConfig(reversal_cost=10, lateness_cost=2.0)
     script = [Action(MOVE, J1), Action(MOVE, J2), Action(QUERY), Action(MOVE, J3),
               Action(MOVE, J4), Action(WAIT), Action(MOVE, J4), Action(MOVE, J4), Action(MOVE, ED)]
@@ -90,8 +89,7 @@ def test_rollout_heads_to_ed():
 
 
 def test_large_budget_matches_planner_near_the_end():
-    """Two steps from the deadline the tree covers every outcome, so POMCP
-    picks the exact planner's action."""
+    """Two steps from the deadline the tree sees every outcome, so POMCP matches the planner."""
     rewards = RewardConfig(reversal_cost=10)
     planner = BeliefPlanner(DELAY_PROBS, rewards, H)
     planner.setup(GRAPH)

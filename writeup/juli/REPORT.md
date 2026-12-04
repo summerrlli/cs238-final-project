@@ -1,5 +1,7 @@
 # Juli's package: report
 
+> **Paths (Dec 4 reorganization):** the commands and file names below are as they were when this was written. Library modules now live in `cs238/` and runners in `experiments/`; run them from the repo root as `python -m experiments.<name>` (for example `python -m experiments.run_lateness`, `python -m experiments.scaling.run`). Smoke outputs moved from `smoke_*` files to `results/<experiment>/smoke/`.
+
 Branch `research/juli-planning`, started from `d0ba674`. Covers J1 (theory), J2 (QMDP and
 myopic VOI baselines), J3 (scaling study) and J4 (scaling section). Open problems in
 shared code are in `ISSUES.md`.

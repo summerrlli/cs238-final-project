@@ -1,23 +1,23 @@
 import unittest
 
-from commitment_policy import CommitmentPolicy
-from request_model import ACT, RED, DELAY_PROBS
-from simulator import (
-    J1,
-    J2,
-    J3,
-    J4,
-    MOVE,
-    QUERY,
-    REROUTE,
-    Action,
-    DeliveryEnv,
-    Position,
-    RewardConfig,
-    Scenario,
-    make_scenario,
-    run_episode,
-)
+from cs238.commitment_policy import CommitmentPolicy
+from cs238.request_model import ACT, RED, DELAY_PROBS
+from cs238.simulator import (
+                             J1,
+                             J2,
+                             J3,
+                             J4,
+                             MOVE,
+                             QUERY,
+                             REROUTE,
+                             Action,
+                             DeliveryEnv,
+                             Position,
+                             RewardConfig,
+                             Scenario,
+                             make_scenario,
+                             run_episode,
+                             )
 
 
 class CommitmentPolicyTests(unittest.TestCase):

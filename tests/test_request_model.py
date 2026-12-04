@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-import request_model as rm
-from request_model import ACT, INV, RED, T_Z
+from cs238.request_model import ACT, INV, RED, T_Z
+import cs238.request_model as rm
 
 B2 = np.array([0.7225, 0.1750, 0.1025])  # [1,0,0] T^2, computed by hand
 
@@ -80,7 +80,7 @@ def test_report_act_at_0_received_at_2():
     report = rm.StatusReport(status=ACT, sample_time=0, receive_time=2)
     b = rm.belief_from_report(report, t=2, T=T_Z)
     assert np.allclose(b, B2, atol=1e-12)
-    assert not np.allclose(b, [1, 0, 0])  # NOT "the report describes now"
+    assert not np.allclose(b, [1, 0, 0])  # the report is not about now
 
 
 def test_elapsed_time_counts_from_sample_time():
@@ -100,8 +100,7 @@ def test_report_unusable_before_arrival():
 
 
 def test_conditioning_matches_monte_carlo():
-    """Start uncertain at time 0, query at tau=2, keep only runs where the
-    report says ACT, and check the true status at t=4 against the belief."""
+    """Monte Carlo check of the belief at t=4 given an ACT report sampled at tau=2."""
     rng = np.random.default_rng(1)
     hits = []
     for _ in range(100_000):
@@ -146,7 +145,7 @@ def test_only_one_outstanding_query():
     ch.send(RED, tau=3)           # new query now allowed
 
 
-# ---- input validation added after code review ----
+# ---- input validation ----
 def test_report_validation():
     for bad in [(-1, 0, 0), (3, 0, 0), (ACT, 5, 3)]:
         with pytest.raises(ValueError):

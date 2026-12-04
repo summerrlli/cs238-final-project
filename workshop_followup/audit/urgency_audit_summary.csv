@@ -1,0 +1,5 @@
+delay_profile,reversal_cost,lateness_cost,episodes,mean_reward,correct_deliveries,correct_delivery_rate,queries,mean_steps,correct_ed_deliveries,correct_ed_arrival,hedge_visit_episodes,hedge_visit_share,hedge_steps_total,hedge_query_episodes,hedge_query_share,hedge_queries_total,hedge_wait_episodes,hedge_wait_share,hedge_waits_total,hedge_pending_wait_episodes,hedge_pending_wait_share,hedge_pending_waits_total,hedge_pending_move_episodes,hedge_pending_move_share,hedge_pending_moves_total
+immediate,10,0,500,40.576,274,0.548,3.19,8.914,33,17,500,1.0,1851,500,1.0,1305,0,0.0,0,0,0.0,0,0,0.0,0
+immediate,10,2,500,22.968,257,0.514,2.018,8.43,92,10,176,0.352,176,0,0.0,0,0,0.0,0,0,0.0,0,0,0.0,0
+default,10,0,500,31.104,241,0.482,2.092,9.524,58,11.051724137931034,352,0.704,1217,175,0.35,308,215,0.43,510,215,0.43,509,13,0.026,15
+default,10,2,500,16.636,240,0.48,2.078,9.534,59,11.186440677966102,352,0.704,1176,175,0.35,297,214,0.428,488,214,0.428,488,13,0.026,16

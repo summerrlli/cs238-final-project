@@ -3,11 +3,11 @@
 import numpy as np
 import pytest
 
-from belief_planner import BeliefPlanner
-from pomdp_baselines import QMDPPolicy
-from request_model import ACT, DELAY_PROBS, INV, RED
-from simulator import (ED, J2, J4, MOVE, QUERY, Action, HospitalGraph, Position, RewardConfig,
-                       make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner
+from cs238.pomdp_baselines import QMDPPolicy
+from cs238.request_model import ACT, DELAY_PROBS, INV, RED
+from cs238.simulator import (ED, J2, J4, MOVE, QUERY, Action, HospitalGraph, Position, RewardConfig,
+                             make_scenario, run_episode)
 
 GRAPH = HospitalGraph()
 DELAYS = ({0: 1.0}, DELAY_PROBS, {3: 1.0})
@@ -27,8 +27,7 @@ def planner(delay_probs=DELAY_PROBS, cost=10, horizon=20):
 
 @pytest.mark.parametrize("delay_probs", DELAYS)
 def test_qmdp_is_upper_bound_on_exact_value(delay_probs):
-    """QMDP assumes full observability from the next step on, so with the
-    status known now, V_QMDP(t, pos, z) >= V_exact(t, pos, s=z, tau=t)."""
+    """QMDP sees the state from the next step on, so V_QMDP(t, pos, z) >= V_exact(t, pos, z, t)."""
     q, p = qmdp(delay_probs), planner(delay_probs)
     for t in (0, 3, 8, 15, 19):
         for pos in (Position("J1"), Position(J2), Position("J3", J4, 2), Position(J4)):
@@ -56,12 +55,12 @@ def test_qmdp_never_queries_and_respects_guard(delay_probs):
     for seed in range(20):
         r = run_episode(qmdp(delay_probs), make_scenario(seed, 20, delay_probs=delay_probs),
                         GRAPH, RewardConfig(reversal_cost=10))
-        assert r.query_count == 0  # known QMDP property: information has no value to it
+        assert r.query_count == 0  # QMDP never sees value in information
         assert all(row["action"] != QUERY for row in r.trace)
 
 
 # ---- voi_myopic ----
-from pomdp_baselines import VOIMyopicPolicy  # noqa: E402
+from cs238.pomdp_baselines import VOIMyopicPolicy  # noqa: E402
 
 
 def voi(delay_probs=DELAY_PROBS, cost=10, query_cost=2.0, horizon=20):

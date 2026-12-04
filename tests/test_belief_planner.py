@@ -5,11 +5,11 @@ import itertools
 import numpy as np
 import pytest
 
-import request_model as rm
-from belief_planner import BeliefPlanner
-from request_model import ACT, DELAY_PROBS, T_Z
-from simulator import (ED, J3, J4, MOVE, QUERY, SUPPLY, Action, HospitalGraph, Position,
-                       RewardConfig, Scenario, make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner
+from cs238.request_model import ACT, DELAY_PROBS, T_Z
+from cs238.simulator import (ED, J3, J4, MOVE, QUERY, SUPPLY, Action, HospitalGraph, Position,
+                             RewardConfig, Scenario, make_scenario, run_episode)
+import cs238.request_model as rm
 
 GRAPH = HospitalGraph()
 
@@ -56,8 +56,8 @@ def test_arrival_probability_is_conditional_on_not_arrived():
 def test_pending_query_guard():
     p = planner()
     assert all(a.kind != QUERY for a in p.legal_actions(Position(J3), pending=4))
-    # The simulator raises if a policy queries while one is pending, so full
-    # episodes finishing is itself the check.
+    # The simulator raises on a query while one is pending.
+    # So finishing full episodes is the check.
     for seed in range(20):
         for dp in ({3: 1.0}, DELAY_PROBS):
             run_episode(planner(dp), make_scenario(seed, 20, delay_probs=dp), GRAPH,
@@ -73,7 +73,7 @@ def test_reversal_charged_once():
     assert not rev_again
     _, rev_forward = p.advance(Position(J3), J4)  # forward entry is free
     assert not rev_forward
-    # Bellman check: turning around costs move + reversal once, then V(next).
+    # Bellman check: turning around pays one move and one reversal, then V(next).
     nxt, _ = p.advance(Position(J3, J4, 2), J3)
     q = p.q_value(5, Position(J3, J4, 2), ACT, 0, None, rm_action(J3))
     assert np.isclose(q, -1 - 10 + p.value(6, nxt, ACT, 0, None))
@@ -83,15 +83,15 @@ def test_reversal_charged_once():
 
 
 def rm_action(target):
-    from simulator import Action
+    from cs238.simulator import Action
     return Action(MOVE, target)
 
 
 def test_arrival_beats_timeout_at_horizon():
     p = planner(horizon=20)
     q = p.q_value(19, Position(J4), ACT, 19, None, rm_action(ED))  # arrive at t=20
-    # Scored with the belief at arrival (one step after a certain ACT report),
-    # not as a timeout (-40): 0.85*100 + 0.10*(-50) + 0.05*(-20) - 1 = 78.
+    # Scored with the belief one step after a sure ACT report, not as a timeout (-40).
+    # 0.85*100 + 0.10*(-50) + 0.05*(-20) - 1 = 78.
     assert np.isclose(q, -1 + 0.85 * 100 + 0.10 * -50 + 0.05 * -20)
     assert not np.isclose(q, -1 + p.R.timeout)
 
@@ -106,8 +106,7 @@ def test_planner_belief_matches_simulator_belief():
 
 
 def exact_expected_reward(p, horizon, delay_probs, max_queries):
-    """Brute force: average the planner's reward over every request path and
-    every delay sequence, weighted by probability."""
+    """Brute force: probability-weighted mean reward over all request paths and delays."""
     total = 0.0
     for tail in itertools.product(range(3), repeat=horizon):
         z = (ACT,) + tail
@@ -125,8 +124,7 @@ def exact_expected_reward(p, horizon, delay_probs, max_queries):
 
 @pytest.mark.parametrize("delay_probs", [{0: 1.0}, {0: 0.5, 2: 0.5}])
 def test_value_equals_brute_force_expectation(delay_probs):
-    """V(start) must equal the planner's true expected reward, found by
-    enumerating all outcomes on a short horizon (8 is just enough to reach ED)."""
+    """V(start) matches full enumeration. Horizon 8 is just enough to reach ED."""
     p = planner(delay_probs, horizon=8)
     v0 = p.value(0, Position("SUPPLY"), ACT, 0, None)
     assert np.isclose(v0, exact_expected_reward(p, 8, delay_probs, max_queries=4))
@@ -150,15 +148,14 @@ def test_planner_does_not_read_true_status():
 
 @pytest.mark.parametrize("delay_probs", [{0: 1.0}, DELAY_PROBS, {3: 1.0}])
 def test_state_count_within_bound(delay_probs):
-    from belief_planner import num_positions, state_bound
+    from cs238.belief_planner import num_positions, state_bound
     assert num_positions(GRAPH) == 19  # 7 nodes + 2*(2 + 1 + 3) interior points
     p = planner(delay_probs)
     assert 0 < p.cache_size() <= state_bound(GRAPH, 20, delay_probs)
 
 
 def test_immediate_replies_never_query_at_supply():
-    """With D=0 a reply can wait until the branch at J2, so querying at SUPPLY
-    is never strictly optimal, whatever the time or report age."""
+    """With D=0 the query can wait until J2, so querying at SUPPLY is never strictly best."""
     p = BeliefPlanner({0: 1.0}, RewardConfig(reversal_cost=10), 20)
     p.setup(HospitalGraph())
     pos = Position(SUPPLY)

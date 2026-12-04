@@ -1,15 +1,14 @@
-"""Tests for the optional lateness cost (RewardConfig.lateness_cost): every
-step that ends with the request still valid (z_{t+1} != INV) costs
-lateness_cost. Run: python -m pytest -q tests/test_lateness.py"""
+"""Tests for RewardConfig.lateness_cost, charged each step that ends with z_{t+1} != INV.
+Run: python -m pytest -q tests/test_lateness.py"""
 
 import numpy as np
 import pytest
 
-from belief_planner import BeliefPlanner
-from pomdp_baselines import QMDPPolicy
-from request_model import ACT, DELAY_PROBS, INV, RED
-from simulator import (ALT, ED, J1, J2, J3, J4, MOVE, Action, DeliveryEnv, HospitalGraph,
-                       Position, RewardConfig, Scenario, make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner
+from cs238.pomdp_baselines import QMDPPolicy
+from cs238.request_model import ACT, DELAY_PROBS, INV, RED
+from cs238.simulator import (ALT, ED, J1, J2, J3, J4, MOVE, Action, DeliveryEnv, HospitalGraph,
+                             Position, RewardConfig, Scenario, make_scenario, run_episode)
 
 H = 20
 TO_ED = [Action(MOVE, n) for n in (J1, J2, J3, J4, J4, J4, ED)]  # arrives at t = 7
@@ -48,7 +47,7 @@ def test_redirected_request_is_still_valid():
 
 
 def test_steps_after_invalid_are_not_charged():
-    # z_1 = ACT (charged), z_2.. = INV (not charged).
+    # z_1 = ACT is charged. From z_2 on it is INV and not charged.
     env = play(RewardConfig(lateness_cost=2.0), scn(2, INV), TO_ED)
     assert env.outcome == "delivered_invalid"
     assert env.total_reward == pytest.approx(-20 - 7 - 2 * 1)
@@ -89,9 +88,7 @@ def test_qmdp_still_upper_bounds_planner_with_lateness():
 
 
 def test_lateness_removes_hedge_point_stall():
-    """Immediate replies, request active throughout: without lateness the
-    planner parks one step toward ALT and delivers at t=17; with cost 2 it
-    goes straight through and delivers at t=10 (see writeup/juli/ISSUES.md)."""
+    """At cost 0 the planner parks toward ALT and arrives at t=17. At cost 2 it arrives at t=10."""
     always = Scenario(tuple([ACT] * (H + 1)), tuple([0] * H))
     arrival = {}
     for cost in (0.0, 2.0):

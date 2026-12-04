@@ -1,2 +1,0 @@
-delay_profile,reversal_cost,policy,episodes,mean_reward,reward_ci_low,reward_ci_high,correct_delivery_rate,queries,decision_ms_per_episode
-default,10,sarsop_10s,20,60.6,36.9337128253801,84.2662871746199,0.75,2.3,31.137016800000005

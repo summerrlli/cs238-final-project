@@ -1,9 +1,9 @@
 """Tests for the info-age fallback in CommitmentPolicy."""
 
-from commitment_policy import CommitmentPolicy
-from policies import InfoAgeQuery
-from request_model import ACT, DELAY_PROBS
-from simulator import J3, J4, QUERY, Position, RewardConfig, Scenario, make_scenario, run_episode
+from cs238.commitment_policy import CommitmentPolicy
+from cs238.policies import InfoAgeQuery
+from cs238.request_model import ACT, DELAY_PROBS
+from cs238.simulator import J3, J4, QUERY, Position, RewardConfig, Scenario, make_scenario, run_episode
 
 DELAYS = ({0: 1.0}, DELAY_PROBS, {3: 1.0})
 
@@ -15,8 +15,7 @@ def test_fallback_off_by_default():
 
 
 def test_fallback_equals_info_age_when_eq2_never_fires():
-    """At reversal cost 0, Eq. 2 never fires on this graph, so the fallback
-    policy must play exactly like InfoAgeQuery(3)."""
+    """At reversal cost 0 Eq. 2 never fires, so this must match InfoAgeQuery(3)."""
     rewards = RewardConfig(reversal_cost=0)
     for delays in DELAYS:
         for seed in range(20):
@@ -27,8 +26,7 @@ def test_fallback_equals_info_age_when_eq2_never_fires():
 
 
 def test_fallback_can_query_after_entering_commitment_segment():
-    """The original rule stops querying once the robot enters J3-J4; the
-    fallback keeps checking stale information there."""
+    """Unlike the original rule, the fallback still queries once on J3-J4."""
     rewards = RewardConfig(reversal_cost=10)
     scenario = Scenario((ACT,) * 21, (0,) * 20)
     r = run_episode(CommitmentPolicy(rewards, DELAY_PROBS, info_age_threshold=3), scenario, rewards=rewards)

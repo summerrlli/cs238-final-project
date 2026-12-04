@@ -1,0 +1,31 @@
+\section{Sensitivity to model and decision assumptions}
+\label{sec:verification-sensitivity}
+
+We varied one factor at a time at default reply delay and reversal cost 10,
+with 200 matched scenario seeds at every level.
+V2 mean reward fell from 43.965 to \(-3.865\) as the request change-rate
+multiplier increased from 0.5 to 2 and from 25.800 to \(-4.010\) as the
+commitment segment length increased from two to five steps.
+Across the tested horizons, its mean reward ranged from 19.315 to 20.935,
+and at query cost 5 it reached 3.275, equal to the information-age baseline.
+The exact planner had higher mean reward at every tested level, and its
+empirical mean exceeded v2 by 35.460 points at segment length five.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \caption{Mean v2 and exact-planner episode rewards. Values are listed in
+  the order of the levels in each row. V2 uses information-age fallback 3.}
+  \label{tab:verification-sensitivity}
+  \begin{tabular}{lrr}
+    \hline
+    Factor (levels) & V2 & Planner \\
+    \hline
+    Rate ($0.5/1/2$) & $44.0/19.6/-3.9$ & $48.4/36.4/18.1$ \\
+    Cost ($0.5/2/5$) & $23.4/19.6/3.3$ & $36.6/36.4/31.2$ \\
+    Length ($2/3/5$) & $25.8/19.6/-4.0$ & $37.3/36.4/31.5$ \\
+    Horizon ($15/20/30$) & $19.3/19.6/20.9$ & $33.9/36.4/35.9$ \\
+    \hline
+  \end{tabular}
+\end{table}

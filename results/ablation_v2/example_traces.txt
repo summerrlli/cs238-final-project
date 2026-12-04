@@ -1,0 +1,55 @@
+immediate, reversal cost 10, seed 1001
+Eq. 2 query at t=2, sampled at t=3, reply at t=3, first forward entry decision: None
+
+Full policy (delivered_correct_ALT, reward 94)
+ t  action       resolved     pos           z_t->z_t+1 report received                  belief[ACT,RED,INV]           r
+ 0  MOVE(J1)     MOVE(J1)     J1            ACT->RED   -                                [0.85, 0.1, 0.05]          -1.0
+ 1  MOVE(J2)     MOVE(J2)     J2            RED->RED   -                                [0.7225, 0.175, 0.1025]    -1.0
+ 2  QUERY        QUERY        J2            RED->RED   RED@tau=3 (arrived t=3)          [0.0, 1.0, 0.0]            -2.0
+ 3  REROUTE      MOVE(ALT)    J2->ALT(1)    RED->RED   -                                [0.0, 0.9, 0.1]            -1.0
+ 4  REROUTE      MOVE(ALT)    ALT           RED->RED   -                                [0.0, 0.81, 0.19]          99.0  END: delivered_correct_ALT
+
+Ablated policy (delivered_invalid, reward -34)
+ t  action       resolved     pos           z_t->z_t+1 report received                  belief[ACT,RED,INV]           r
+ 0  MOVE(J1)     MOVE(J1)     J1            ACT->RED   -                                [0.85, 0.1, 0.05]          -1.0
+ 1  MOVE(J2)     MOVE(J2)     J2            RED->RED   -                                [0.7225, 0.175, 0.1025]    -1.0
+ 2  MOVE(J3)     MOVE(J3)     J3            RED->RED   -                                [0.6141, 0.2298, 0.1561]   -1.0
+ 3  MOVE(J4)     MOVE(J4)     J3->J4(1)     RED->RED   -                                [0.522, 0.2682, 0.2098]    -1.0
+ 4  QUERY        QUERY        J3->J4(1)     RED->RED   RED@tau=5 (arrived t=5)          [0.0, 1.0, 0.0]            -2.0
+ 5  REROUTE      MOVE(J4)     J3->J4(2)     RED->RED   -                                [0.0, 0.9, 0.1]            -1.0
+ 6  REROUTE      MOVE(J4)     J4            RED->RED   -                                [0.0, 0.81, 0.19]          -1.0
+ 7  REROUTE      MOVE(ALT)    J4->ALT(1)    RED->RED   -                                [0.0, 0.729, 0.271]        -1.0
+ 8  REROUTE      MOVE(ALT)    J4->ALT(2)    RED->RED   -                                [0.0, 0.6561, 0.3439]      -1.0
+ 9  QUERY        QUERY        J4->ALT(2)    RED->RED   RED@tau=10 (arrived t=10)        [0.0, 1.0, 0.0]            -2.0
+10  REROUTE      MOVE(ALT)    J4->ALT(3)    RED->RED   -                                [0.0, 0.9, 0.1]            -1.0
+11  REROUTE      MOVE(ALT)    ALT           RED->INV   -                                [0.0, 0.81, 0.19]         -21.0  END: delivered_invalid
+
+
+default, reversal cost 10, seed 1000
+Eq. 2 query at t=3, sampled at t=4, reply at t=6, first forward entry decision: 5
+
+Full policy (delivered_invalid, reward -33)
+ t  action       resolved     pos           z_t->z_t+1 report received                  belief[ACT,RED,INV]           r
+ 0  MOVE(J1)     MOVE(J1)     J1            ACT->ACT   -                                [0.85, 0.1, 0.05]          -1.0
+ 1  QUERY        QUERY        J1            ACT->ACT   ACT@tau=2 (arrived t=2)          [1.0, 0.0, 0.0]            -2.0
+ 2  MOVE(J2)     MOVE(J2)     J2            ACT->ACT   -                                [0.85, 0.1, 0.05]          -1.0
+ 3  QUERY        QUERY        J2            ACT->ACT   -                                [0.7225, 0.175, 0.1025]    -2.0
+ 4  MOVE(J3)     MOVE(J3)     J3            ACT->INV   -                                [0.6141, 0.2298, 0.1561]   -1.0
+ 5  MOVE(J4)     MOVE(J4)     J3->J4(1)     INV->INV   ACT@tau=4 (arrived t=6)          [0.7225, 0.175, 0.1025]    -1.0
+ 6  MOVE(J4)     MOVE(J4)     J3->J4(2)     INV->INV   -                                [0.6141, 0.2298, 0.1561]   -1.0
+ 7  MOVE(J4)     MOVE(J4)     J4            INV->INV   -                                [0.522, 0.2682, 0.2098]    -1.0
+ 8  QUERY        QUERY        J4            INV->INV   -                                [0.4437, 0.2936, 0.2627]   -2.0
+ 9  MOVE(ED)     MOVE(ED)     ED            INV->INV   INV@tau=9 (arrived t=10)         [0.0, 0.0, 1.0]           -21.0  END: delivered_invalid
+
+Ablated policy (delivered_invalid, reward -33)
+ t  action       resolved     pos           z_t->z_t+1 report received                  belief[ACT,RED,INV]           r
+ 0  MOVE(J1)     MOVE(J1)     J1            ACT->ACT   -                                [0.85, 0.1, 0.05]          -1.0
+ 1  QUERY        QUERY        J1            ACT->ACT   ACT@tau=2 (arrived t=2)          [1.0, 0.0, 0.0]            -2.0
+ 2  MOVE(J2)     MOVE(J2)     J2            ACT->ACT   -                                [0.85, 0.1, 0.05]          -1.0
+ 3  QUERY        QUERY        J2            ACT->ACT   -                                [0.7225, 0.175, 0.1025]    -2.0
+ 4  MOVE(J3)     MOVE(J3)     J3            ACT->INV   -                                [0.6141, 0.2298, 0.1561]   -1.0
+ 5  MOVE(J4)     MOVE(J4)     J3->J4(1)     INV->INV   ACT@tau=4 (arrived t=6)          [0.7225, 0.175, 0.1025]    -1.0
+ 6  MOVE(J4)     MOVE(J4)     J3->J4(2)     INV->INV   -                                [0.6141, 0.2298, 0.1561]   -1.0
+ 7  MOVE(J4)     MOVE(J4)     J4            INV->INV   -                                [0.522, 0.2682, 0.2098]    -1.0
+ 8  QUERY        QUERY        J4            INV->INV   -                                [0.4437, 0.2936, 0.2627]   -2.0
+ 9  MOVE(ED)     MOVE(ED)     ED            INV->INV   INV@tau=9 (arrived t=10)         [0.0, 0.0, 1.0]           -21.0  END: delivered_invalid

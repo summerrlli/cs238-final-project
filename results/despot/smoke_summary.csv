@@ -1,2 +1,0 @@
-delay_profile,reversal_cost,policy,episodes,mean_reward,reward_ci_low,reward_ci_high,correct_delivery_rate,queries,decision_ms_per_episode,trials_per_decision
-default,10,despot_to_ed_100,20,59.4,35.73627597043592,83.06372402956407,0.75,2.25,3949.76904395,75.49635854341739

@@ -1,0 +1,193 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\usepackage{booktabs}
+\usepackage{amsmath}
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+\setcounter{secnumdepth}{0} % May be changed to 1 or 2.
+
+% ICAPS-27 short paper: 4 pages of content plus references.
+% Teammates' sections are \input with \IfFileExists, so this compiles before
+% their files exist. The AAAI kit asks for a single source file in the final
+% upload, so inline every \input at integration.
+\newcommand{\teaminput}[2]{\IfFileExists{#1}{\input{#1}}{#2}}
+\newcommand{\placeholder}[1]{\par\noindent\fbox{\parbox{0.95\columnwidth}{\small\textbf{Pending:} #1}}\par}
+\newcommand{\crev}{c_{\mathrm{rev}}}
+
+\title{To Check or Not to Check? Commitment-Aware Task Verification\\for Hospital Delivery Robots}
+\author{Anonymous submission}
+\affiliations{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% DRAFT; numbers are from the pre-integration results and must be updated.
+Hospital delivery robots carry requests that can be redirected or cancelled
+while the robot is travelling. Checking a request costs time, and the reply
+arrives after a delay and describes the request as it was when the query was
+sent. We study when such a robot should check, focusing on route segments
+where turning back is expensive. We model the task as a POMDP with a hidden
+request status, delayed timestamped reports, and a reversal cost. We compare
+simple query rules, a commitment-aware query rule, and an exact finite-horizon
+belief-state planner on 500 paired episodes in each of nine settings. Adding
+the commitment term to an information-age rule raises mean reward by 7.5 to
+20.2 points in the three settings where reversals are costly and reply delays
+short, and changes nothing elsewhere. The exact planner beats every heuristic
+in every setting.
+\end{abstract}
+
+\section{Introduction}
+% DRAFT
+Hospital delivery robots carry medication, samples, and supplies between
+units \citep{ozkil2009service,holland2021service}. A request can change while
+the robot is on its way: the destination unit may redirect it, or it may be
+cancelled. The robot can query the request's status, but each query costs
+time, and the reply arrives after a delay and reports the status at the time
+the query was sent. Most of the time, checking is wasted effort. It matters
+most just before the robot commits to a part of the route where turning back
+is expensive, such as an elevator ride or a one-way corridor.
+
+We ask whether query decisions improve when they account for an upcoming
+commitment segment. Our contributions are:
+(i) a small POMDP model of task verification with delayed, timestamped status
+reports and a reversal cost on a commitment segment;
+(ii) a commitment-aware query rule and an exact finite-horizon belief-state
+planner for this model; and
+(iii) a paired evaluation over reply-delay profiles and reversal costs, with
+code and data for every number in the paper.
+
+\section{Problem and Model}
+The robot travels on a small synthetic graph from a supply room toward the
+emergency department (ED). An alternative unit (ALT) and the supply room are
+the other terminal nodes. One edge is the \emph{commitment segment}
+$\sigma$ (3 steps long): starting to travel backward on it costs $\crev$, once
+per reversal. The hidden request status $z_t \in \{\textsc{act},
+\textsc{red}, \textsc{inv}\}$ (active, redirected to ALT, invalid) evolves as
+a Markov chain,
+\begin{equation*}
+T_Z = \begin{pmatrix} 0.85 & 0.10 & 0.05 \\ 0 & 0.90 & 0.10 \\ 0 & 0 & 1 \end{pmatrix},
+\end{equation*}
+starting from \textsc{act}, and the robot's actions do not affect it. Each
+step the robot moves one unit (cost 1), waits (cost 1), or sends a query
+(cost 2). A query sent at decision $t$ samples $z_{t+1}$ and its report
+arrives at $t+1+D$, where $D$ follows the setting's delay distribution. At
+most one query can be pending, and the robot may move while it waits. With
+belief $b_t$, the robot predicts $b \leftarrow b\,T_Z$ each step, and a
+report of status $s$ sampled at $\tau$ resets the belief to
+$b_t = e_s^\top T_Z^{\,t-\tau}$. Arriving at a terminal node ends the episode:
+$+100$ for ED while active or ALT while redirected, $-50$ for the wrong unit,
+$-20$ for delivering an invalid request, $0$ for returning an invalid
+request, $-60$ for returning a valid one, and $-40$ for reaching the
+20-step horizon. All numbers are synthetic.
+
+\section{Theory}
+\teaminput{../writeup/juli/theory.tex}{\placeholder{theory section (writeup/juli/theory.tex).}}
+
+\section{Policies}
+All policies share one navigation rule: head for the destination implied by
+the newest report (ED if active, ALT if redirected, supply room if invalid).
+They differ only in when they query.
+\emph{Never} never queries.
+\emph{Periodic-3} queries whenever no query is pending and 3 steps have
+passed since the last one.
+\emph{Info-age-3} queries when no query is pending and the newest report is
+more than 3 steps old.
+\emph{Belief planner} is exact memoized value iteration over the information
+state $(t, \text{position}, s, \tau, \tau_{\mathrm{pending}})$. Because a report
+pins $z_\tau$ exactly and delays are independent of $z$, this state determines
+the belief, so the planner is optimal for the model rather than approximate.
+
+\section{Commitment-Aware Query Rule}
+\teaminput{../writeup/summer/heuristic.tex}{%
+% Fallback text describing the rule as implemented in cs238/commitment_policy.py.
+Before entering $\sigma$, while the newest report says active, the rule
+queries if
+\begin{equation*}
+P(D \le k)\,\big(b_t^{\textsc{red}}\,\Delta^{\textsc{alt}} + b_t^{\textsc{inv}}\,\Delta^{\textsc{sup}}\big) > c_q ,
+\end{equation*}
+where $k$ is the number of steps to the start of $\sigma$, $c_q$ is the query
+cost, and $\Delta^{g}$ is the extra cost of reaching destination $g$ if a
+change is only discovered after entering $\sigma$ (including $w\,\crev$ for
+the reversal, with $w=1$). The ablation sets $w=0$. Both versions also query
+when the newest information is more than 3 steps old (the Info-age-3 rule),
+because without this fallback the rule never queries after entering $\sigma$
+and misses later changes.}
+
+\section{Experiments}
+\input{experiments_setup.tex}
+
+\section{Results}
+% PRE-INTEGRATION numbers from results/baseline_sweep/policy_summary.csv
+% (commit d0ba674). Regenerate after integration.
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Delay & $\crev$ & Never & Per-3 & Age-3 & Commit & Planner \\
+\midrule
+immediate & 0  & 1.0 & 28.0 & 29.3 & 29.3 & \textbf{41.3} \\
+immediate & 10 & 1.0 & 26.6 & 17.7 & 35.5 & \textbf{40.6} \\
+immediate & 20 & 1.0 & 25.2 & 13.7 & 33.9 & \textbf{40.6} \\
+default   & 0  & 1.0 & 16.4 & 18.3 & 18.3 & \textbf{31.0} \\
+default   & 10 & 1.0 & 10.8 & 12.6 & 12.6 & \textbf{31.1} \\
+default   & 20 & 1.0 &  7.7 &  9.3 & 16.8 & \textbf{30.4} \\
+fixed 3   & 0  & 1.0 &  2.2 & $-5.6$ & $-5.6$ & \textbf{16.4} \\
+fixed 3   & 10 & 1.0 & $-0.9$ & $-5.6$ & $-5.6$ & \textbf{17.2} \\
+fixed 3   & 20 & 1.0 & $-4.0$ & $-5.6$ & $-5.6$ & \textbf{17.2} \\
+\bottomrule
+\end{tabular}
+\caption{Mean reward over 500 paired seeds per setting. Commit is the
+commitment rule with the Info-age-3 fallback. Its ablation ($w=0$) is
+identical to Age-3 on all 4,500 episodes and is not shown.}
+\label{tab:main}
+\end{table}
+
+Table~\ref{tab:main} shows mean reward on the main grid. The commitment term
+changes behaviour in only three settings (immediate delay with
+$\crev \in \{10, 20\}$, default delay with $\crev = 20$). In those settings
+it improves on Info-age-3 by $+17.8$ $[12.5, 23.3]$, $+20.2$ $[14.8, 25.8]$,
+and $+7.5$ $[2.4, 12.7]$ reward (95\% paired bootstrap intervals). In the
+other six it makes exactly the same decisions as Info-age-3. The exact planner
+is best everywhere; its margin over the commitment rule ranges from $5.1$
+$[0.1, 10.2]$ to $22.8$ $[14.6, 31.2]$. With a fixed 3-step delay, no
+heuristic beats never querying by more than 1.2 reward points, and most do
+worse.
+
+All policies decide in well under a millisecond per episode on one machine:
+about 0.14--0.18\,ms for the simple rules, 0.58\,ms for the commitment rule,
+and 0.15\,ms for the planner once its value table is built (75--361\,ms per
+setting, 7.8k--26.9k states).
+
+\teaminput{../writeup/juli/scaling.tex}{\placeholder{scaling results (writeup/juli/scaling.tex).}}
+\teaminput{../writeup/juli/lateness.tex}{}
+\teaminput{../writeup/juli/solvers.tex}{}
+\teaminput{../writeup/summer/sensitivity.tex}{\placeholder{sensitivity results (writeup/summer/sensitivity.tex).}}
+
+\section{Related Work}
+\input{related_work.tex}
+
+\section{Limitations}
+% DRAFT
+The graph, transition matrix, rewards, and delay profiles are synthetic and
+not drawn from hospital data. There is one commitment segment and one
+request per episode, the robot's actions do not affect the request, and
+reports are exact. The exact planner is only possible because the
+information state is small. Larger maps, several requests, or noisy reports
+would need approximate solvers such as those discussed above. Timing results
+come from one laptop and a Python implementation, so they show relative
+cost, not deployable latency.
+
+\bibliography{references}
+
+\end{document}

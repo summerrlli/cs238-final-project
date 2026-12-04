@@ -1,2 +1,0 @@
-delay_profile,reversal_cost,policy,episodes,mean_reward,reward_ci_low,reward_ci_high,correct_delivery_rate,queries,decision_ms_per_episode
-default,10,pomcp_to_ed_1000,20,39.2,12.4035896198174,65.99641038018261,0.6,1.9,450.83712264999997

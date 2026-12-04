@@ -1,26 +1,22 @@
-"""Pilot reproducibility and pairing. Run: python -m pytest -v"""
+"""Tests that the pilot is reproducible and paired. Run: python -m pytest -v"""
 
-from pathlib import Path
-
-import pilot
-from simulator import make_scenario
-
-RESULTS = Path(pilot.__file__).parent / "results"
+from cs238.simulator import make_scenario
+from experiments import pilot
 
 
 def test_pilot_is_reproducible(tmp_path):
     a = pilot.main(tmp_path / "a")
     b = pilot.main(tmp_path / "b")
     assert a == b
-    for name in ("pilot_episodes.csv", "pilot_summary.json"):
+    for name in ("episodes.csv", "summary.json"):
         assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
 
 
 def test_saved_results_match_current_code(tmp_path):
     pilot.main(tmp_path)
-    for name in ("pilot_episodes.csv", "pilot_summary.json"):
-        assert (tmp_path / name).read_bytes() == (RESULTS / name).read_bytes(), \
-            f"results/{name} is stale; rerun python pilot.py"
+    for name in ("episodes.csv", "summary.json"):
+        assert (tmp_path / name).read_bytes() == (pilot.OUT / name).read_bytes(), \
+            f"results/pilot/{name} is stale; rerun python -m experiments.pilot"
 
 
 def test_pilot_is_paired_across_policies(tmp_path):

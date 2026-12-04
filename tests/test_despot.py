@@ -5,11 +5,11 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from belief_planner import BeliefPlanner
-from despot import DESPOTPolicy, _VNode
-from request_model import ACT, DELAY_PROBS, RED
-from simulator import (ED, J1, J2, J3, J4, MOVE, QUERY, SUPPLY, WAIT, Action, HospitalGraph,
-                       Position, RewardConfig, make_scenario, run_episode)
+from cs238.belief_planner import BeliefPlanner
+from cs238.despot import DESPOTPolicy, _VNode
+from cs238.request_model import ACT, DELAY_PROBS, RED
+from cs238.simulator import (ED, J1, J2, J3, J4, MOVE, QUERY, SUPPLY, WAIT, Action, HospitalGraph,
+                             Position, RewardConfig, make_scenario, run_episode)
 
 H = 20
 GRAPH = HospitalGraph()
@@ -50,8 +50,7 @@ def test_root_sample_with_pending_reply():
 
 
 def test_scenario_model_matches_simulator():
-    """A fixed action script, including a query, earns the same mean reward
-    under the scenario streams as in the real simulator (lateness on)."""
+    """A fixed script with a query earns the same mean reward here as in the simulator."""
     rewards = RewardConfig(reversal_cost=10, lateness_cost=2.0)
     script = [Action(MOVE, J1), Action(MOVE, J2), Action(QUERY), Action(MOVE, J3),
               Action(MOVE, J4), Action(WAIT), Action(MOVE, J4), Action(MOVE, J4), Action(MOVE, ED)]
@@ -92,8 +91,7 @@ def test_query_observations_follow_the_delay_distribution():
 
 
 def test_hindsight_bound_is_an_upper_bound():
-    """Per scenario the hindsight value is at least the default policy's
-    return, and on average it is at least the exact POMDP value."""
+    """Hindsight beats the default policy per scenario and the exact value on average."""
     rewards = RewardConfig(reversal_cost=10, lateness_cost=1.0)
     exact = BeliefPlanner(DELAY_PROBS, rewards, H).setup(GRAPH)
     p = make(rewards, K=4000, seed=7)
@@ -109,8 +107,7 @@ def test_hindsight_bound_is_an_upper_bound():
 
 
 def test_bounds_bracket_and_closed_search_matches_planner_near_the_end():
-    """Two steps from the deadline the search closes the gap, and the chosen
-    action is the exact planner's (up to sampling noise in the values)."""
+    """Two steps from the deadline the bounds meet. The action matches the planner, up to noise."""
     rewards = RewardConfig(reversal_cost=10)
     planner = BeliefPlanner(DELAY_PROBS, rewards, H)
     planner.setup(GRAPH)

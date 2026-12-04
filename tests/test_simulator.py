@@ -5,12 +5,12 @@ import dataclasses
 import numpy as np
 import pytest
 
-import request_model as rm
-from policies import InfoAgeQuery, NeverQuery, PeriodicQuery, Scripted
-from request_model import ACT, INV, RED, T_Z
-from simulator import (ALT, ED, J1, J2, J3, J4, MOVE, QUERY, RETURN, REROUTE, SUPPLY,
-                       WAIT, Action, DeliveryEnv, HospitalGraph, Observation, Position,
-                       RewardConfig, Scenario, make_scenario, run_episode)
+from cs238.policies import InfoAgeQuery, NeverQuery, PeriodicQuery, Scripted
+from cs238.request_model import ACT, INV, RED, T_Z
+from cs238.simulator import (ALT, ED, J1, J2, J3, J4, MOVE, QUERY, RETURN, REROUTE, SUPPLY,
+                             WAIT, Action, DeliveryEnv, HospitalGraph, Observation, Position,
+                             RewardConfig, Scenario, make_scenario, run_episode)
+import cs238.request_model as rm
 
 H = 20
 
@@ -307,7 +307,7 @@ def test_policy_query_timing():
     r = run_episode(PeriodicQuery(3), scn(delay=0))
     assert [s["t"] for s in r.trace if s["action"] == QUERY] == [3, 6]
     r = run_episode(InfoAgeQuery(3), scn(delay=0))
-    # info age at t is t - 0 until the first report; query when age > 3.
+    # Before the first report the info age is t. It queries once age > 3.
     assert [s["t"] for s in r.trace if s["action"] == QUERY][0] == 4
     assert run_episode(NeverQuery(), scn()).query_count == 0
 
@@ -318,9 +318,8 @@ def test_wait_or_query_at_supply_before_departure_is_not_a_return():
 
 
 def test_unnecessary_travel_counts_moves_toward_delivery_after_invalidation():
-    # INV from t=1; never-query drives to ED. Hand count (steps to SUPPLY
-    # before -> after each move): t0 not INV; t1 1->2, t2 2->3, t3 3->4
-    # (J3->J4(1): back is shorter), t4 4->5, t5 5->6, t6 6->7 (ED). = 6.
+    # INV from t=1 and never-query drives to ED. Each move from t1 to t6 adds a step
+    # back to SUPPLY, even J3->J4(1) where going back is shorter. That makes 6.
     r = run_episode(NeverQuery(), scn(1, INV))
     assert r.outcome == "delivered_invalid" and r.travel_steps == 7
     assert r.unnecessary_travel_after_invalid == 6

@@ -2,9 +2,9 @@
 
 import pytest
 
-from policies import InfoAgeQuery
-from scaling.graphs import COMMIT_EDGE, check_graph, generate_graph, shortest
-from simulator import ED, J3, J4, SUPPLY, HospitalGraph, Position, RewardConfig, make_scenario, run_episode
+from cs238.policies import InfoAgeQuery
+from cs238.simulator import ED, J3, J4, SUPPLY, HospitalGraph, Position, RewardConfig, make_scenario, run_episode
+from experiments.scaling.graphs import COMMIT_EDGE, check_graph, generate_graph, shortest
 
 
 @pytest.mark.parametrize("n_nodes", [20, 50, 100])
@@ -24,8 +24,8 @@ def test_same_seed_same_graph_and_different_seeds_differ():
 def test_checker_rejects_shortcut_around_commitment_edge():
     edges = generate_graph(20, 0)
     dist = shortest(edges, SUPPLY)
-    # J3's predecessor on the shortest route; linking it straight to J4 with
-    # length 1 bypasses the length-3 commitment edge.
+    # Link J3's predecessor on the shortest route straight to J4 with length 1.
+    # This bypasses the length-3 commitment edge.
     neighbours = [b if a == J3 else a for a, b in edges if J3 in (a, b) and J4 not in (a, b)]
     pred = min(neighbours, key=lambda n: dist[n])
     edges[(pred, J4)] = 1
@@ -48,12 +48,12 @@ def test_simulator_and_planner_agree_with_custom_graph():
 
 
 def test_policy_names_match_runner():
-    from scaling.run import POLICY_NAMES, make_policies
+    from experiments.scaling.run import POLICY_NAMES, make_policies
     assert tuple(p.name for p in make_policies(RewardConfig())) == POLICY_NAMES
 
 
 def test_summary_logs_setup_timeouts():
-    from scaling.run import POLICY_NAMES, summarize
+    from experiments.scaling.run import POLICY_NAMES, summarize
     graphs = [{"graph_size": "50", "status": "ok"},
               {"graph_size": "50", "status": "setup_timeout:belief_planner"}]
     rows = [{"graph_size": "50", "graph_id": "0", "policy": name, "total_reward": "1",
@@ -66,11 +66,11 @@ def test_summary_logs_setup_timeouts():
 
 
 def test_solver_episodes_are_deterministic_and_share_scenarios():
-    from request_model import DELAY_PROBS, T_Z
-    from scaling import solvers
-    from simulator import make_scenario
+    from cs238.request_model import DELAY_PROBS, T_Z
+    from experiments.scaling import solvers
+    from cs238.simulator import make_scenario
     assert solvers.get_scenario(3).__dict__ == make_scenario(3, 20, T_Z, DELAY_PROBS).__dict__
-    for job in [("pomcp", 20, 0, 3, 50, 100.0, "to_ed"), ("despot", 20, 0, 3, 10, 0.0, "to_ed")]:
+    for job in [("pomcp", 20, 0, 3, 50, (100.0, "to_ed")), ("despot", 20, 0, 3, 10, (0.0, "to_ed"))]:
         a, b = solvers.run_online(job), solvers.run_online(job)
         assert a["total_reward"] == b["total_reward"] and a["outcome"] == b["outcome"]
         assert (a["graph_size"], a["graph_id"], a["seed"]) == (20, 0, 3)

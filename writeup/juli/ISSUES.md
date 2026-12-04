@@ -1,5 +1,7 @@
 # Issues found (Juli)
 
+> **Paths (Dec 4 reorganization):** the commands and file names below are as they were when this was written. Library modules now live in `cs238/` and runners in `experiments/`; run them from the repo root as `python -m experiments.<name>` (for example `python -m experiments.run_lateness`, `python -m experiments.scaling.run`). Smoke outputs moved from `smoke_*` files to `results/<experiment>/smoke/`.
+
 These are problems in shared, read-only code or in the shared model. I have written
 them up and not fixed them, per the shared rules.
 

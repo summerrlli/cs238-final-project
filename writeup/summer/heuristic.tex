@@ -1,0 +1,79 @@
+\section{Commitment-aware queries}
+\label{sec:commitment-verification}
+
+The original policy evaluates the following query rule before the first
+forward entry into the commitment segment \(\sigma\), when the last report
+indicates an active request and the query channel is free:
+\begin{equation}
+  \Pr(D\leq\kappa_t)
+  \sum_{z\in\{\mathrm{RED},\mathrm{INV}\}} b_t(z)\Delta_z(t)>C_q.
+  \label{eq:commitment-query}
+\end{equation}
+Here \(\kappa_t\) is the number of movement steps to the segment entry, and
+the query consumes one step before sampling the request. The original
+\(\Delta_z\) is the nonnegative difference in travel and reversal costs
+between correcting the route immediately and correcting it after the first
+forward step onto \(\sigma\). That comparison presumes the change is found
+later. The query rule cannot check after entering the segment, so the
+information-age fallback gives the robot a way to detect changes missed
+before entry. The fallback queries when the most recent report's sample
+is more than \(k\) steps old and the channel is free.
+
+We replace \(\Delta_z(t)\) with
+\begin{equation}
+  \Delta^{(2)}_z(t)=\Delta_z(t)+p_{\mathrm{miss}}(t)L_z,
+  \label{eq:commitment-delta-v2}
+\end{equation}
+where \(L_z\) is the terminal reward from acting on status \(z\) minus the
+terminal reward from continuing the ED assignment. With the default
+rewards, \(L_{\mathrm{RED}}=100-(-50)=150\) and
+\(L_{\mathrm{INV}}=0-(-20)=20\).
+
+Without a fallback, we set \(p_{\mathrm{miss}}=1\). With threshold \(k\),
+let \(s\) be the latest report's sample time, \(m\) the movement steps to ED
+under the current assignment, and \(H\) the horizon. The first fallback
+query is due at \(f=\max\{t,s+k+1\}\). If \(f\geq t+m\), the robot reaches
+ED before the fallback is due, so \(p_{\mathrm{miss}}=1\). Otherwise we use
+\begin{equation}
+  p_{\mathrm{miss}}(t)=1-\Pr\!\left(
+      D\leq\min\{t+m,H-1\}-(f+1)\right).
+  \label{eq:commitment-miss}
+\end{equation}
+The fallback reply arrives at \(f+1+D\). The final move decision can use a
+report received that step, and the fallback query itself adds one step to
+the unmodified ED route. The estimate counts a timely first fallback
+reply as discovery and omits subsequent queries and the value of the
+actions that remain available when the reply arrives.
+
+In the ablation, both arms keep the outcome-loss term and the same
+simulator reversal charge. The ablated arm sets the reversal cost to zero
+only when it computes the travel delta. We compare episode rewards within
+each seed and setting. The 95\% intervals are percentile bootstrap
+intervals from 2,000 resamples of the 500 paired seeds per setting.
+
+With fallback \(k=3\), the reversal term improved mean reward for
+immediate replies at reversal costs 10 and 20 (Table~\ref{tab:v2-ablation}).
+In those two settings the full arm fired Equation~\ref{eq:commitment-query}
+in every episode, and the no-term arm used only fallback queries.
+Under the default delay distribution, both arms fired the equation in every
+episode at all three reversal costs and had zero paired reward difference.
+With fixed three-step delays the equation never fired. The no-fallback
+ablation had a zero reward difference and interval in all nine cells.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \caption{V2 ablation with immediate replies and fallback \(k=3\).
+  Reward intervals resample matched seeds. Query counts are means by arm.}
+  \label{tab:v2-ablation}
+  \begin{tabular}{lrrrr}
+    \hline
+    & & & \multicolumn{2}{c}{Queries} \\
+    \(c_{\mathrm{rev}}\) & Gain & 95\% CI & Full & No term \\
+    \hline
+    10 & 17.796 & [12.499, 23.250] & 1.752 & 1.432 \\
+    20 & 20.216 & [14.822, 25.844] & 1.752 & 1.432 \\
+    \hline
+  \end{tabular}
+\end{table}

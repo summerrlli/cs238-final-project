@@ -1,6 +1,6 @@
 % Scaling study (Juli). Standalone: included from paper/main.tex with \input.
 % Numbers come from results/scaling/{graphs,summary,episodes}.csv
-% (python -m scaling.run, then python -m scaling.retime; figure: python -m scaling.plot).
+% (python -m experiments.scaling.run; figure: python -m experiments.scaling.plot).
 \section{Scaling to Larger Hospital Graphs}
 \label{sec:scaling}
 
@@ -8,7 +8,7 @@
 Corollary~\ref{cor:size} says the exact planner's state count grows linearly in the
 number of robot positions $P$. To test this, and to check that the policy ranking is
 not an artifact of our 7-node map, we generate random hospital graphs with 20, 50 and
-100 nodes, 10 graphs per size (\texttt{scaling/graphs.py}, seeded). Every graph keeps
+100 nodes, 10 graphs per size (\texttt{experiments/scaling/graphs.py}, seeded). Every graph keeps
 the structure of the decision problem: a length-3 commitment edge on a shortest
 \textsc{Supply}$\to$ED route, an alternative destination, single-edge terminals, edge
 lengths 1--3, and a shortest route of 7--15 steps, so that the horizon $H=20$ stays

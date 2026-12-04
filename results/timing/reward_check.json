@@ -1,0 +1,44 @@
+{
+  "never_query": {
+    "source": "results/baseline_sweep/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  },
+  "periodic_3": {
+    "source": "results/baseline_sweep/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  },
+  "info_age_3": {
+    "source": "results/baseline_sweep/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  },
+  "commitment_full": {
+    "source": "results/ablation/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  },
+  "commitment_no_term": {
+    "source": "results/ablation/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  },
+  "belief_planner": {
+    "source": "results/planner/episodes.csv",
+    "compared": 4500,
+    "missing": 0,
+    "mismatched": 0,
+    "examples": []
+  }
+}

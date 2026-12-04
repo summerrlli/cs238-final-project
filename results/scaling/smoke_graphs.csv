@@ -1,3 +1,0 @@
-graph_size,graph_id,nodes,edges,positions,state_bound,planner_states,planner_peak_mb,belief_planner_setup_ms,qmdp_setup_ms,voi_myopic_setup_ms,belief_planner_total_ms,qmdp_total_ms,voi_myopic_total_ms,never_query_total_ms,periodic_3_total_ms,info_age_3_total_ms,commitment_full_total_ms,status
-20,0,20,25,60,151200,89148,19.970504,1078.149333,23.2085,5.088834,1081.434577,35.552585,85.598753,44.895123,25.251711,31.667506,128.284005,ok
-20,1,20,25,76,191520,109042,20.101168,1338.745417,26.929709,5.027416,1342.979086,40.255162999999996,131.609627,50.41633,24.370462,28.833367,137.449247,ok

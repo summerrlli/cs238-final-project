@@ -1,0 +1,102 @@
+{
+  "inputs": {
+    "ablation": {
+      "path": "results/ablation/episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "commitment_full",
+        "commitment_no_term"
+      ],
+      "sha256": "eaf972dea48239330d896264fb4e3ad4cde6533f294a57b46eab5f7e205bfbf8"
+    },
+    "baseline": {
+      "path": "/private/tmp/claude-501/-Users-jolieli-cs238-final-project/b4bf120b-8e64-4037-8a4a-5c4efe2f0951/scratchpad/main-wt/results/baseline_sweep/episodes.csv",
+      "rows": 13500,
+      "policies": [
+        "info_age_3",
+        "never_query",
+        "periodic_3"
+      ],
+      "sha256": "2e776d735487fa5a475785abaed9201abf1b06d16c283d728416f3938897edba"
+    },
+    "planner": {
+      "path": "results/planner/episodes.csv",
+      "rows": 4500,
+      "policies": [
+        "belief_planner"
+      ],
+      "sha256": "cd3e260ff1e89ed8b1291d33c214e9a92050dc7d17c25bb540ed29d7f600446a"
+    },
+    "extra_1": {
+      "path": "results/ablation_v2/episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "commitment_v2_full",
+        "commitment_v2_no_term"
+      ],
+      "sha256": "adb382f321158bb900fcf3ee982b48534dce86de20f07be0ff5fe98bcc8ed257"
+    },
+    "extra_2": {
+      "path": "results/ablation_v2/no_fallback/episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "commitment_v2_full_no_fallback",
+        "commitment_v2_no_term_no_fallback"
+      ],
+      "sha256": "0d43431f64be660660d618b4d7801ac90e2f593a865a102dab2a447bd053751f",
+      "policy_suffix": "_no_fallback"
+    },
+    "extra_3": {
+      "path": "results/pomdp_baselines/episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "qmdp",
+        "voi_myopic"
+      ],
+      "sha256": "465f4cdeb68454e03171cdd943ee3511418c2b182f06ba113c7db3bbe3d52b9b"
+    },
+    "extra_4": {
+      "path": "results/pomcp/episodes.csv",
+      "rows": 13500,
+      "policies": [
+        "pomcp_to_ed_100",
+        "pomcp_to_ed_1000",
+        "pomcp_to_ed_10000"
+      ],
+      "sha256": "fa698fa6ed140d1483d4f7db37f10a6df8e19f802e8994fc78730a9c1a5fad84"
+    },
+    "extra_5": {
+      "path": "results/sarsop/episodes.csv",
+      "rows": 9000,
+      "policies": [
+        "sarsop_10s",
+        "sarsop_60s"
+      ],
+      "sha256": "0918c98fe4b3f4b7a6f223754b325eeaa8448f0bdb97f5a2eeb102f88944dcb7"
+    }
+  },
+  "reference": "commitment_full",
+  "comparators": [
+    "never_query",
+    "periodic_3",
+    "info_age_3",
+    "commitment_no_term",
+    "belief_planner",
+    "commitment_v2_full",
+    "commitment_v2_no_term",
+    "commitment_v2_full_no_fallback",
+    "commitment_v2_no_term_no_fallback",
+    "qmdp",
+    "voi_myopic",
+    "pomcp_to_ed_100",
+    "pomcp_to_ed_1000",
+    "pomcp_to_ed_10000",
+    "sarsop_10s",
+    "sarsop_60s"
+  ],
+  "bootstrap": {
+    "seed": 20261130,
+    "draws": 2000
+  },
+  "timing_compared": false
+}

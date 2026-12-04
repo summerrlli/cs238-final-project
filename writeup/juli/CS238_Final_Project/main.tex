@@ -587,9 +587,9 @@ laptop (10 cores) with Python 3.13 and NumPy 2.5 \citep{harris2020array};
 figures use Matplotlib \citep{hunter2007matplotlib}. Online solvers ran in 8
 worker processes, so their decision times are approximate; SARSOP ran
 single-threaded on an otherwise idle machine. All episodes are seeded. The
-commands are \texttt{python run\_sarsop.py}, \texttt{run\_pomcp.py},
-\texttt{run\_despot.py}, \texttt{run\_lateness.py}, \texttt{python -m
-scaling.run}, \texttt{python -m scaling.solvers}, and
+commands are \texttt{python -m experiments.run\_sarsop},
+\texttt{run\_pomcp}, \texttt{run\_despot}, \texttt{run\_lateness},
+\texttt{scaling.run}, \texttt{scaling.solvers}, and
 \texttt{writeup/juli/solver\_table.py} for the solver table. Evaluation runs
 save every finished episode and resume after an interruption.
 
