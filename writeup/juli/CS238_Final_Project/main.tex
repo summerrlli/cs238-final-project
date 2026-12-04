@@ -88,7 +88,7 @@ matters for goal-directed decisions \citep{li2024sampling}.
 \textbf{Value of information.} Our myopic VOI baseline follows information
 value theory \citep{howard1966information}. \citet{krause2009optimal} give
 optimal non-myopic observation plans for chain models such as HMMs but prove
-the problem $\mathrm{NP}^{\mathrm{PP}}$-hard for more general models, which is
+the problem $\mathrm{NP}^{\mathrm{PP}}$-hard even for polytrees, which is
 why we test the simple myopic rule.
 \citet{memarzadeh2016value} value inspection and monitoring in sequential
 maintenance decisions, the closest analogue to our costly status query. Other
@@ -320,8 +320,8 @@ Default   & 0  & \textbf{31.0} & 24.4 & $-6.6$ [$-10.9$, $-1.9$]  & 20.9 \\
 Default   & 10 & \textbf{31.1} & 22.6 & $-8.5$ [$-13.1$, $-3.7$]  & 18.6 \\
 Default   & 20 & \textbf{30.4} & 22.5 & $-7.9$ [$-12.5$, $-3.0$]  & 17.2 \\
 Fixed 3   & 0  & \textbf{16.4} & 14.7 & $-1.7$ [$-8.8$, $5.2$]    & $-5.6$ \\
-Fixed 3   & 10 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-5.6$ \\
-Fixed 3   & 20 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-5.6$ \\
+Fixed 3   & 10 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.04$]  & $-5.6$ \\
+Fixed 3   & 20 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.04$]  & $-5.6$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -350,14 +350,16 @@ a query is strictly optimal. Of 1{,}071 (position, time) pairs over the 9
 settings, querying is optimal at some age in 627, and in 600 of those (96\%)
 the rule is a threshold: query iff $a\ge a^*(\ell,t)$. The threshold depends
 strongly on location (Table~\ref{tab:threshold}): it is low at J2, where the
-route to ALT branches off, and J3, just before $\sigma$, and high elsewhere.
+route to ALT branches off, at J3, just before $\sigma$, and, with immediate
+replies, at J4, where the detour to ALT starts; it is high on $\sigma$ itself.
 With a fixed 3-step delay the low thresholds move upstream to the supply room
 and J1, so that the reply arrives in time for the branch.
 
 \begin{table}[t]
 \centering
-\caption{Median minimum report age $a^*$ at which a query is optimal
-($\crev=10$). ``--'': never optimal. The commit edge has two interior points.}
+\caption{Minimum report age $a^*$ at which a query is optimal ($\crev=10$),
+median over the times at which some query is optimal. ``--'': never optimal.
+The commit edge has two interior points.}
 \label{tab:threshold}
 \small
 \begin{tabular}{lcccccc}
@@ -432,9 +434,9 @@ planner on all 200 episodes, but needed 260\,s and a 3.03\,GiB policy file.
 
 % Source: results/lateness/{summary,episodes}.csv.
 \textbf{Robustness to a lateness cost.} With only a step cost of 1, delay is
-cheap and the planner exploits it: with immediate replies it waits and polls at
-the hedge point, delivering at $t=17$ in an episode whose shortest route takes
-7 steps. With $c_\ell=2$ it delivers at $t=10$. Hedge queries under immediate
+cheap and the planner exploits it: with immediate replies and $\crev=10$, in
+an episode where the request stays active, it waits and polls at the hedge
+point and delivers at $t=17$, although the shortest route takes 7 steps. With $c_\ell=2$ it delivers at $t=10$. Hedge queries under immediate
 replies vanish at $c_\ell=1,2,4$ for $\crev=0,10,20$: a costly reversal makes
 waiting for information more valuable. Under default delays 35\% of episodes
 still query at the hedge point, because the planner waits for a reply already
@@ -578,11 +580,11 @@ exact discounted optimum; with immediate replies the bound gap closes in
 report status and arrival time against the analytic model; with matched draws
 the POMCP model reproduced all 12{,}960 simulator steps in 1{,}152 scripted
 episodes across the three delay profiles. Tuning used seeds 0--199 at the
-default delay and $\crev=10$, over $c\in\{1,3,10,30,100,300\}$ and a uniform
-random or shortest-route rollout. The tuned settings are the shortest-route
+default delay and $\crev=10$, over $c\in\{1,3,10,30,100,300\}$ (plus $c=160$
+at 10{,}000 simulations) and a uniform random or shortest-route rollout. The tuned settings are the shortest-route
 rollout with $c=100$ (100 simulations), $c=10$ (1{,}000) and $c=100$
 (10{,}000; best of 13 configurations, mean 23.195). A uniformly random rollout
-was worse at both budgets where we tried it.
+was worse at every budget.
 
 \textbf{DESPOT.} We follow the authors' reference code for details the paper
 leaves open. A scenario is a start state plus a fixed random-number stream; the
