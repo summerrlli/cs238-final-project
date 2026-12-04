@@ -1,0 +1,5 @@
+delay_profile,lateness_cost,episodes,hedge_visits,hedge_queries,hedge_pending_waits,correct_by_step_10,correct_by_step_20,delivered_correct_ED,delivered_correct_ALT,wrong_destination,delivered_invalid,returned_after_invalid,abandoned_valid,timeout
+immediate,0,500,500,500,0,193,274,33,241,4,43,179,0,0
+immediate,2,500,176,0,0,224,257,92,165,12,73,158,0,0
+default,0,500,352,175,215,180,241,58,183,16,77,166,0,0
+default,2,500,352,175,214,180,240,59,181,17,79,164,0,0
