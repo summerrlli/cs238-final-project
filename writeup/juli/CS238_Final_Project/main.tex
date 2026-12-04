@@ -2,6 +2,7 @@
 % Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
 % Every number comes from a CSV in results/ or writeup/juli/; the source is noted
 % in a comment next to each table. The full-length version is in git at dfe8ecc.
+% Merged Dec 4 with Jolie's edits (joliemain.tex): setup, appendix C, her contribution.
 \documentclass{article}
 \usepackage[preprint]{neurips_2026}
 
@@ -74,6 +75,8 @@ value of information), compared with three general-purpose POMDP solvers
 (SARSOP, POMCP, DESPOT); and
 (4) scaling and robustness studies on random hospital graphs and under a
 lateness cost.
+Code, data and scripts for every number are at
+\url{https://github.com/summerrlli/cs238-final-project}.
 
 % ============================================================================
 \section{Related work}
@@ -100,6 +103,9 @@ statistic does the same for a POMDP with costly queries, using only the latest
 report and the pending query's send time. Our Info-age baseline comes from the age of
 information \citep{kaul2012real,yates2021age}, and our timestamped, pull-based
 query model from query age of information \citep{chiariotti2022query}.
+Because a reply describes the status when the query was sent, not when the
+reply arrives, the belief depends only on the latest report
+(Lemma~\ref{lem:belief}).
 
 \textbf{POMDP planning.} We use the standard formulation
 \citep{kaelbling1998planning} and compare our exact planner with QMDP
@@ -116,6 +122,8 @@ which prior work schedules under uncertainty \citep{cheng2023stochastic} and
 studies from the staff's perspective \citep{birkhoff2024integrating}. CoBots
 \citep{veloso2015cobots} ask nearby humans for help with actions they cannot
 do alone, much as our robot asks the request system for information.
+We know of no work on when such a robot should re-check a request before
+committing to part of its route.
 
 % ============================================================================
 \section{Problem formulation}
@@ -264,21 +272,27 @@ tuned per budget on disjoint seeds (Appendix~\ref{app:solvers}).
 % ============================================================================
 \section{Experimental setup}
 \label{sec:setup}
-\textbf{Grid.} Three delay profiles (immediate, $D=0$; default,
-$P(D=0,1,2,3)=(0.4,0.3,0.2,0.1)$; fixed, $D=3$) crossed with
-$\crev\in\{0,10,20\}$ give 9 settings, each evaluated on seeds 1000--1499. A
-seed fixes the status trajectory and the delay of each query, so all policies
-face the same request changes (a paired design).
-\textbf{Metrics.} Mean total reward, correct-delivery rate, queries per
-episode and decision time. We report paired reward differences against the
-exact planner with 95\% percentile bootstrap intervals (2{,}000 resamples).
+\textbf{Grid and paired design.} We cross three delay profiles (immediate,
+$D=0$; default, $P(D=0,1,2,3)=(0.4,0.3,0.2,0.1)$; fixed, $D=3$) with
+$\crev\in\{0,10,20\}$, which gives 9 settings. Each setting is evaluated on
+seeds 1000--1499. A seed fixes the whole status trajectory $z_0,\dots,z_H$ and
+the delay of the first, second, \dots\ query. The same scenario is reused for
+every policy and every $\crev$, so all policies face the same request changes
+and reply delays, and we compare them seed by seed. Tuning uses seeds 0--199
+and debugging runs use seeds 0--19. Neither overlaps the evaluation seeds.
+\textbf{Metrics.} We report mean total reward, the correct-delivery rate,
+queries per episode and decision time. For each comparison we take the
+per-seed reward difference and report its mean with a 95\% percentile
+bootstrap interval (2{,}000 resamples of the 500 seeds, fixed random seed).
+Decision time excludes the exact planner's one-time table build, and we
+compare timings only within one machine (Appendix~\ref{app:repro}).
 \textbf{Scaling.} 10 seeded random hospital graphs at each of 20, 50 and 100
 nodes, each with a length-3 commitment edge on a shortest supply-to-ED route,
 an alternative unit, edge lengths 1--3 and a shortest route of 7--15 steps
 (default delay, $\crev=10$, seeds 1000--1199).
 \textbf{Lateness.} An optional cost $c_\ell\in\{0,1,2,4\}$ per step that ends
 with the request still valid; $c_\ell=0$ reproduces all other results.
-Hardware and commands are in Appendix~\ref{app:solvers}.
+Hardware and commands are in Appendices~\ref{app:solvers} and~\ref{app:repro}.
 
 % ============================================================================
 \section{Results}
@@ -338,8 +352,7 @@ the rule is a threshold: query iff $a\ge a^*(\ell,t)$. The threshold depends
 strongly on location (Table~\ref{tab:threshold}): it is low at J2, where the
 route to ALT branches off, and J3, just before $\sigma$, and high elsewhere.
 With a fixed 3-step delay the low thresholds move upstream to the supply room
-and J1, so that the reply arrives in time for the branch. A single global age
-threshold cannot express this.
+and J1, so that the reply arrives in time for the branch.
 
 \begin{table}[t]
 \centering
@@ -480,20 +493,22 @@ a one-query budget, reanalyzed traces from Juli's lateness study, and
 prepared the urgency figure and accompanying results text. She also ran the
 POMCP scaling experiment at 1,000 simulations per decision and the 50-node
 SARSOP pilot.
-\par\noindent\textbf{Jolie Li} ran the baseline sweep and the paired comparison against the
-commitment rule and the planner. She also pinned the environment, recorded
-single-machine timings, wrote the reproduce-all script and the combined
-results, verified the references, and drafted the related-work and
-experimental-setup sections. She merged the team's branches.
+\par\noindent\textbf{Jolie Li} ran the baseline sweep (Never, Periodic-3 and
+Info-age-3 on all 9 settings) and wrote the paired comparison, which matches
+each policy against the commitment rule seed by seed with bootstrap intervals.
+She later extended it to combine every main-grid result into one table. She
+pinned the software environment and timed all six original policies on one
+machine, with a row-by-row check of their rewards. She wrote the reproduce-all
+script and the anonymized export for supplementary material. She checked every
+reference against its source and drafted the related-work and
+experimental-setup sections. She also merged the team's branches and
+reorganized the code into a tested package and experiment runners.
 
 \section*{AI Disclosure Statement}
 We used ChatGPT and Claude to help search for related work, write and debug
-parts of the experiment code, format LaTeX, and suggest wording and edits to
-shorten this report. We designed the model and experiments ourselves, checked
-AI-assisted code with unit tests and against our own calculations, verified
-every reported number against our result files and every reference against
-its source, and take responsibility for the technical decisions and final
-content of this paper.
+code, format LaTeX and edit wording. We designed the model and experiments,
+checked all AI-assisted code, numbers and references ourselves, and take
+responsibility for the final content.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -586,12 +601,61 @@ closed search near the deadline chooses the exact planner's action.
 laptop (10 cores) with Python 3.13 and NumPy 2.5 \citep{harris2020array};
 figures use Matplotlib \citep{hunter2007matplotlib}. Online solvers ran in 8
 worker processes, so their decision times are approximate; SARSOP ran
-single-threaded on an otherwise idle machine. All episodes are seeded. The
-commands are \texttt{python -m experiments.run\_sarsop},
-\texttt{run\_pomcp}, \texttt{run\_despot}, \texttt{run\_lateness},
-\texttt{scaling.run}, \texttt{scaling.solvers}, and
-\texttt{writeup/juli/solver\_table.py} for the solver table. Evaluation runs
-save every finished episode and resume after an interruption.
+single-threaded on an otherwise idle machine. All episodes are seeded. Every
+experiment runs from the repository root as a module, for example
+\texttt{python -m experiments.run\_sarsop}, \texttt{experiments.run\_pomcp},
+\texttt{experiments.run\_despot}, \texttt{experiments.run\_lateness},
+\texttt{experiments.scaling.run} and \texttt{experiments.scaling.solvers};
+\texttt{writeup/juli/solver\_table.py} builds the solver table. The DESPOT and
+scaling-solver runs save every finished episode and resume after an
+interruption.
+
+\section{Reproducibility and timing}
+\label{app:repro}
+\textbf{Code and environment.} The repository is
+\url{https://github.com/summerrlli/cs238-final-project}. We pin NumPy 2.5.5, Matplotlib 3.11.2 and
+pytest 9.2.0. The model, simulator, policies and solvers form one package, and
+each experiment has its own runner that writes one results folder. A single
+script runs the 186 unit tests, short smoke runs on seeds 0--19, every full
+experiment and the comparison tables. Rewards and outcomes are deterministic
+by seed. After merging and reorganizing the code, we reran the heuristic,
+ablation, exact-planner, QMDP, VOI and sensitivity experiments. Every reward and
+outcome matched the committed results. A few exact-planner values in the
+sensitivity summary differed only in the last floating-point digits, because
+they were computed on another machine. POMCP, DESPOT, the lateness study and the
+scaling study, whose full runs take hours, matched on their smoke runs. SARSOP
+was not rerun because it needs the external solver.
+
+\textbf{Single-machine timing.} The committed decision times came from
+different laptops, so we reran the six original policies on one machine
+(Apple M2, 8\,GB, Python 3.13): 27{,}000 episodes on the main grid. Every
+non-timing column matched the committed results row for row (4{,}500 episodes
+per policy, no mismatches). Table~\ref{tab:timing} shows the decision times.
+All six policies decide in under 1\,ms per episode. The commitment rule is the
+slowest, about four times the others, because before entering $\sigma$ it
+computes route costs to ALT and the supply room at every step. The exact
+planner's decisions are table lookups. Its table takes 74--361\,ms to build on
+this machine, over 7{,}810--26{,}919 states.
+
+% Source: results/timing/summary.csv (rows with delay_profile = all).
+\begin{table}[htbp]
+\centering\small
+\caption{Decision time on one machine (Apple M2), over all 4{,}500 episodes of
+the main grid per policy. The exact planner's table build is not included.}
+\label{tab:timing}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Mean ms/episode & 95th pct. ms/episode & Mean ms/decision \\
+\midrule
+Never                        & 0.176 & 0.188 & 0.025 \\
+Periodic-3                   & 0.141 & 0.180 & 0.013 \\
+Info-age-3                   & 0.153 & 0.184 & 0.016 \\
+Commitment rule              & 0.584 & 0.868 & 0.066 \\
+Commitment, no reversal term & 0.580 & 0.688 & 0.062 \\
+Exact planner                & 0.147 & 0.280 & 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Additional solver results}
 \label{app:solver-results}
@@ -676,7 +740,7 @@ commitment policy's favour.
 % Summer follow-up: dd92024 (urgency trace audit and query-budget controls).
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{urgency_workshop.png}
+  \includegraphics[width=\linewidth]{urgency_workshop.pdf}
   \caption{\textbf{Urgency changes checking behavior and delivery timing.}
     Panels A and B show the share of all episodes with a correct delivery to
     either destination by each step. Panel C shows the share with at least

@@ -5,3 +5,12 @@ results/**/smoke/
 # DESPOT and scaling-solver checkpoints (experiments/checkpoint.py).
 results/despot/partial_*.jsonl
 results/scaling/solvers/*_partial.jsonl
+.DS_Store
+# Scaling-solver smoke runs (seeds 0-19).
+results/scaling/solvers/smoke_*
+# LaTeX build files (the compiled main.pdf is committed).
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
