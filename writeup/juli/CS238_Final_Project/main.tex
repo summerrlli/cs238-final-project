@@ -1,9 +1,7 @@
-% CS238 final report. Juli's sections plus Summer's (merged Dec 3 from mainsummer.tex).
+% CS238 final report (6-page body; appendix and references excluded).
 % Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
 % Every number comes from a CSV in results/ or writeup/juli/; the source is noted
-% in a comment next to each table. Orange "TEAMMATE" boxes mark sections that
-% belong to the other group members. Blue "PENDING" boxes mark numbers that
-% still running experiments will fill in.
+% in a comment next to each table. The full-length version is in git at dfe8ecc.
 \documentclass{article}
 \usepackage[preprint]{neurips_2026}
 
@@ -25,17 +23,15 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}{Corollary}
 \newcommand{\crev}{c_{\mathrm{rev}}}
-\newcommand{\teammate}[1]{\par\noindent\colorbox{orange!15}{\parbox{0.97\linewidth}{\small\textbf{TEAMMATE:} #1}}\par}
-\newcommand{\pending}[1]{\par\noindent\colorbox{blue!10}{\parbox{0.97\linewidth}{\small\textbf{PENDING:} #1}}\par}
 
 \title{To Check or Not to Check? Commitment-Aware Task Verification for Hospital Delivery Robots}
 
 \author{%
   Juli Huang \\ Stanford University \\
   \And
-  \textit{Jolie Li} \\ Stanford University \\
+  Jolie Li \\ Stanford University \\
   \And
-  \textit{Summer Li} \\ Stanford University \\
+  Summer Li \\ Stanford University \\
 }
 
 \begin{document}
@@ -45,47 +41,81 @@
 A hospital delivery robot can be told, mid-route, that its request has been
 redirected or cancelled. It can ask, but each query costs time and the reply
 arrives late, reporting the status at the moment the query was sent. We model
-this as a partially observable Markov decision process (POMDP) with delayed,
-timestamped status reports and a costly-to-reverse commitment segment. We prove
-that the latest report, its sample time and the send time of a pending query
-are a sufficient statistic, so the planning problem has only
-$O(P H^2 (1+D_{\max}))$ information states, for $P$ robot positions, horizon
-$H$ and maximum reply delay $D_{\max}$, and can be solved exactly. No policy we
-test significantly beats the exact planner, on the main grid, on 30 random
-hospital graphs of up to 100 nodes, or under an added lateness cost. Its
-optimal query rule is close to an information-age threshold that depends
-strongly on location. Against general-purpose solvers given the same model,
-on the main map SARSOP matches the exact planner's episode rewards in eight
-of nine settings with a 60\,s search cap. DESPOT trails by 1--6 reward, and
-POMCP trails by 5--15 even with 10{,}000 simulations per decision. Across the
-larger layouts, POMCP at 1{,}000 simulations per decision trails by 28--32
-reward on average at each size.
-The exact planner builds its whole policy in 0.06--0.32\,s.
+this as a POMDP with delayed, timestamped status reports and a
+costly-to-reverse commitment segment. We prove that the latest report, its
+sample time and the send time of a pending query are a sufficient statistic,
+so the problem has only $O(PH^2(1+D_{\max}))$ information states and can be
+solved exactly in 0.06--0.32\,s. No policy we test significantly beats the
+exact planner, on the main grid, on 30 random hospital graphs of up to 100
+nodes, or under an added lateness cost. Its optimal query rule is close to an
+information-age threshold that depends strongly on location. Given the same
+model, SARSOP matches its episode rewards in eight of nine settings, while
+DESPOT trails by 1--6 reward and POMCP by 5--15 even with 10{,}000
+simulations per decision.
 \end{abstract}
 
 % ============================================================================
 \section{Introduction}
-% DRAFT (shared). Teammates may rewrite; Juli's contributions are (2)-(4).
 Hospital delivery robots carry medication, samples and supplies between units
 \citep{ozkil2009service,holland2021service}. A request can change while the
 robot travels: the destination unit may redirect it, or it may be cancelled.
 The robot can query the request's status, but a query costs time and its reply
-arrives after a delay, describing the status when the query was sent. Most
-checks are wasted effort. A check matters most just before the robot commits to
-a part of the route that is expensive to reverse, such as an elevator ride or a
-one-way corridor.
+arrives after a delay, describing the status when the query was sent. A check
+matters most just before the robot commits to a part of the route that is
+expensive to reverse, such as an elevator ride or a one-way corridor.
 
 We ask when such a robot should check. Our contributions are:
 (1) a small POMDP of task verification with delayed, timestamped reports and a
 reversal cost on a commitment segment;
 (2) a proof that this POMDP has a compact sufficient statistic, so it can be
-solved exactly, together with the structure of the optimal query rule;
-(3) model-based baselines (QMDP and a myopic value-of-information rule) and a
-comparison with three general-purpose POMDP solvers (SARSOP, POMCP, DESPOT);
-(4) a scaling study on random hospital graphs and a robustness study with a
-lateness cost; and (5) a commitment-aware query rule with paired ablations
-of the reversal term and a sensitivity study of the outcome-aware extension.
-\teammate{Add the reproduction/paired-evaluation contributions here.}
+solved exactly, and an analysis of the resulting optimal query rule;
+(3) a commitment-aware query rule and model-based baselines (QMDP, myopic
+value of information), compared with three general-purpose POMDP solvers
+(SARSOP, POMCP, DESPOT); and
+(4) scaling and robustness studies on random hospital graphs and under a
+lateness cost.
+
+% ============================================================================
+\section{Related work}
+Our project started from two lines of work: monitoring that is too rare risks
+costly mistakes while monitoring that is too frequent wastes resources
+\citep{memarzadeh2016value}, and the freshness of remotely sampled status
+matters for goal-directed decisions \citep{li2024sampling}.
+
+\textbf{Value of information.} Our myopic VOI baseline follows information
+value theory \citep{howard1966information}. \citet{krause2009optimal} give
+optimal non-myopic observation plans for chain models such as HMMs but prove
+the problem $\mathrm{NP}^{\mathrm{PP}}$-hard for more general models, which is
+why we test the simple myopic rule.
+\citet{memarzadeh2016value} value inspection and monitoring in sequential
+maintenance decisions, the closest analogue to our costly status query. Other
+POMDP work rewards information directly \citep{arayalopez2010pomdp,spaan2015decision};
+in our model a query is worth only what it adds to the delivery outcome.
+
+\textbf{Delayed observations and age of information.}
+\citet{katsikopoulos2003markov} handle delayed observations by augmenting the
+state, and \citet{li2024sampling} reduce an age-aware remote MDP with random
+delay to a delay-free MDP, using age as side information. Our sufficient
+statistic does the same for a POMDP with costly queries, using only the latest
+report and the pending query's send time. Our Info-age baseline comes from the age of
+information \citep{kaul2012real,yates2021age}, and our timestamped, pull-based
+query model from query age of information \citep{chiariotti2022query}.
+
+\textbf{POMDP planning.} We use the standard formulation
+\citep{kaelbling1998planning} and compare our exact planner with QMDP
+\citep{littman1995learning}, which ignores the value of future information,
+point-based SARSOP \citep{kurniawati2008sarsop}, and online tree search with
+POMCP \citep{silver2010monte} and DESPOT \citep{somani2013despot,ye2017despot},
+all run on the same model.
+
+\textbf{Execution monitoring and hospital robots.} Execution monitoring asks
+when a running plan should be rechecked \citep{veloso1998rationale,fritz2007monitoring};
+we ask the same question for a task whose validity changes. Transport is a
+main use of hospital service robots \citep{ozkil2009service,holland2021service},
+which prior work schedules under uncertainty \citep{cheng2023stochastic} and
+studies from the staff's perspective \citep{birkhoff2024integrating}. CoBots
+\citep{veloso2015cobots} ask nearby humans for help with actions they cannot
+do alone, much as our robot asks the request system for information.
 
 % ============================================================================
 \section{Problem formulation}
@@ -104,7 +134,7 @@ of the reversal term and a sensitivity study of the outcome-aware extension.
   \node[n, right=of J2] (J3) {J3};
   \node[n, right=2.6cm of J3] (J4) {J4};
   \node[t, right=of J4] (ED) {ED};
-  \node[t, below=1.2cm of J3, xshift=0.6cm] (ALT) {ALT};
+  \node[t, below=0.9cm of J3, xshift=0.6cm] (ALT) {ALT};
   \draw (S) -- node[lab]{1} (J1);
   \draw (J1) -- node[lab]{1} (J2);
   \draw (J2) -- node[lab]{1} (J3);
@@ -116,8 +146,7 @@ of the reversal term and a sensitivity study of the outcome-aware extension.
 \end{tikzpicture}
 \caption{The hospital map (edge lengths in steps). Gray nodes are terminal.
 Reversing direction on the commitment segment $\sigma$ costs $\crev$. The
-hedge point, one step from J2 toward ALT, is where the exact planner often
-waits for a reply (Section~\ref{sec:results}).}
+exact planner often waits for a reply at the hedge point.}
 \label{fig:map}
 \end{figure}
 
@@ -125,55 +154,33 @@ The robot travels on the graph of Figure~\ref{fig:map} from the supply room
 toward the emergency department (ED). The hidden request status
 $z_t\in\{\textsc{Act},\textsc{Red},\textsc{Inv}\}$ (active, redirected to ALT,
 invalid) starts at \textsc{Act} and evolves as a Markov chain that the robot's
-actions do not affect:
-\[
-T = \begin{pmatrix} 0.85 & 0.10 & 0.05 \\ 0 & 0.90 & 0.10 \\ 0 & 0 & 1 \end{pmatrix}.
-\]
+actions do not affect, with transition matrix
+$T=\bigl(\begin{smallmatrix}0.85&0.10&0.05\\0&0.90&0.10\\0&0&1\end{smallmatrix}\bigr)$.
 Each step the robot moves one unit along an edge (cost 1), waits (cost 1) or
-sends a \textsc{Query} (cost 2). Starting to travel backward on $\sigma$ costs
-$\crev$. A query sent at decision $t$ reports $z_{t+1}$ exactly, but the report is
-delivered at $t+1+D$, where the delay $D$ is drawn from a known distribution
-$p_D$ on $\{0,\dots,D_{\max}\}$. At most one query can be pending, and the robot
-may move while it waits. Arriving at a terminal node ends the episode: $+100$
-for ED while active or ALT while redirected, $-50$ for the wrong unit, $-20$ for
-delivering an invalid request, $0$ for returning an invalid request to supply,
-and $-60$ for returning a valid one. Reaching the horizon $H=20$ costs $-40$.
-All numbers are synthetic. The robot's position is known, so the only hidden
-variable is $z_t$, and the only observations are the delayed reports.
-
-% ============================================================================
-\section{Related work}
-% Condensed from paper/related_work.tex (Jolie); all keys checked in references.bib.
-\teammate{Jolie's full related-work section (paper/related\_work.tex) can replace this condensed version.}
-Deciding whether an observation is worth its cost goes back to information value
-theory \citep{howard1966information,krause2009optimal}. In POMDPs
-\citep{kaelbling1998planning}, information gathering can also be rewarded
-directly \citep{arayalopez2010pomdp,spaan2015decision}. Our query trades cost
-against the value of the reply, but the reply is delayed and describes the past.
-Delayed observations were studied by \citet{katsikopoulos2003markov}, and the
-age of information \citep{kaul2012real,yates2021age}, in particular for pull-based
-queries \citep{chiariotti2022query}, measures how stale a report is. Scalable POMDP
-solvers include QMDP \citep{littman1995learning}, which ignores the value of
-future information, point-based SARSOP \citep{kurniawati2008sarsop}, and online
-tree search with POMCP \citep{silver2010monte} and DESPOT
-\citep{somani2013despot,ye2017despot}. We compare our exact planner with all of
-them on the same model. Execution monitoring asks when a running plan should
-be checked \citep{veloso1998rationale,fritz2007monitoring,ingrand2017deliberation},
-and hospital robotics motivates the setting
-\citep{cheng2023stochastic,birkhoff2024integrating,veloso2015cobots}.
+sends a \textsc{Query} (cost $c_q=2$). Starting to travel backward on $\sigma$
+costs $\crev$. A query sent at decision $t$ reports $z_{t+1}$ exactly, but the
+report is delivered at $t+1+D$, where the delay $D$ is drawn from a known
+distribution $p_D$ on $\{0,\dots,D_{\max}\}$. At most one query can be pending,
+and the robot may move while it waits. Arriving at a terminal node ends the
+episode: $+100$ for ED while active or ALT while redirected, $-50$ for the
+wrong unit, $-20$ for delivering an invalid request, $0$ for returning an
+invalid request to supply, and $-60$ for returning a valid one. Reaching the
+horizon $H=20$ costs $-40$. All numbers are synthetic. The robot's position is
+known, so the only hidden variable is $z_t$ and the only observations are the
+delayed reports.
 
 % ============================================================================
 \section{Approach}
 \label{sec:approach}
 
-\subsection{A compact sufficient statistic}
+\subsection{A compact sufficient statistic and the exact planner}
 \label{sec:theory}
 Let $(s,\tau)$ be the most recently delivered report (initially
 $(\textsc{Act},0)$) and $\tau_p$ the sample time of the pending query
-($\tau_p=\bot$ if none). The model satisfies four assumptions: (A1) reports are
-exact about their sample time; (A2) delays are i.i.d.\ and independent of
-$(z_t)$; (A3) at most one query is pending; (A4) actions do not affect $(z_t)$.
-Proofs are in Appendix~\ref{app:proofs}.
+($\tau_p=\bot$ if none). We assume: (A1) reports are exact about their sample
+time; (A2) delays are i.i.d.\ and independent of $(z_t)$; (A3) at most one
+query is pending; (A4) actions do not affect $(z_t)$. Proofs are in
+Appendix~\ref{app:proofs}.
 
 \begin{lemma}[Belief from the latest report]
 \label{lem:belief}
@@ -183,7 +190,6 @@ $b_t = P(z_t=\cdot\mid h_t) = e_s^\top T^{\,t-\tau}$.
 
 The key step is that the \emph{non-arrival} of a pending reply carries no
 information about $z$, because the delay is independent of the status (A2).
-Without (A2), silence would itself be evidence.
 
 \begin{theorem}[Sufficient planning state]
 \label{thm:sufficient}
@@ -196,198 +202,144 @@ policy among all history-dependent policies.
 
 \begin{corollary}[Size]
 \label{cor:size}
-With $P$ robot positions (nodes and interior edge points, per direction), the
-number of information states is at most
-$3P(1+D_{\max})H(H+1)/2 = O(PH^2(1+D_{\max}))$, and each backup has at most four
-successors per action.
+With $P$ robot positions (nodes and interior edge points, per direction), there
+are at most $3P(1+D_{\max})H(H+1)/2 = O(PH^2(1+D_{\max}))$ information states,
+and each backup has at most four successors per action.
 \end{corollary}
 
-So a problem whose belief lives in a continuous simplex has a polynomial
-planning state. On our map ($P=19$) the memoized planner visits 7{,}810
-(immediate replies), 26{,}919 (default delay) and 20{,}058 (fixed 3-step delay)
-states, below the bounds of 11{,}970 and 47{,}880.
+A belief that lives in a continuous simplex thus has a polynomial planning
+state. The \emph{exact planner} runs memoized finite-horizon value iteration
+over $x_t$: a pending reply arrives at $t+1$ with probability
+$p_D(t+1-\tau_p)/P(D\ge t+1-\tau_p)$ and then carries status $j$ with
+probability $(e_s^\top T^{\tau_p-\tau})_j$. On our map ($P=19$) it visits
+7{,}810--26{,}919 states, below the bounds of 11{,}970 and 47{,}880. We chose
+exact planning because Theorem~\ref{thm:sufficient} makes it tractable, it
+needs no tuning, and its optimal value is a reference for every approximate
+policy.
 
-\subsection{The exact planner}
-The \emph{exact planner} runs memoized finite-horizon value iteration over
-$x_t$. A pending reply arrives at $t+1$ with probability
-$p_D(t+1-\tau_p)/P(D\ge t+1-\tau_p)$, and then carries status $j$ with probability
-$(e_s^\top T^{\tau_p-\tau})_j$. Lemma~\ref{lem:belief} gives the expected
-terminal reward. We chose exact planning because Theorem~\ref{thm:sufficient}
-makes it tractable. It needs no tuning, and it provides the optimal value as a
-reference for every approximate policy.
+\subsection{Baselines}
+\textbf{Heuristics.} These use the latest report to choose a destination.
+\emph{Never} never queries. \emph{Periodic-3} queries every three steps;
+\emph{Info-age-3} queries when the latest report is more than three steps old.
+\textbf{QMDP} \citep{littman1995learning} acts on
+$\sum_z b_t(z)\,Q_{\mathrm{MDP}}(t,\ell_t,z,a)$. It assumes the status becomes
+known after one step, so it never pays for a query.
+\textbf{Myopic value of information (VOI)} queries iff one query now, followed
+by acting optimally with no further queries, beats never querying again. It
+accounts for query cost and delay but ignores the option to query later.
 
-\subsection{Model-based baselines}
-\textbf{QMDP} \citep{littman1995learning} solves the fully observed MDP over
-$(t,\ell_t,z_t)$ and acts by maximizing $\sum_z b_t(z)\,Q_{\mathrm{MDP}}(t,\ell_t,z,a)$.
-It assumes the status becomes known after one step, so it never pays for a
-query. \textbf{Myopic value of information (VOI)} queries iff one query now,
-followed by acting optimally with no further queries, beats never querying
-again. It accounts for the query cost, the step it takes and the delay
-distribution, but ignores the option to query later.
-\paragraph{Heuristic baselines.}
-These policies use the latest received report to choose where to go. Never
-follows the initial ED assignment throughout. Periodic-3 queries when at
-least three steps have elapsed since the last query, measured from departure
-for the first check. Info-age-3 queries when the latest report's sample is
-more than three steps old. Both query policies require a free channel.
-
-\paragraph{Commitment-aware query rule.}
-The original rule considers a query after departure and before the first
-forward entry into $\sigma$, when the latest report is active and the
-channel is free. It applies if the route through $\sigma$ is a shortest
-route to ED and the entry decision falls before the horizon. The rule
+\textbf{Commitment-aware query rule.} Before the first forward entry into
+$\sigma$, while the latest report is active and the channel is free, the rule
 queries when
 \begin{equation}
   P(D\leq\kappa_t)
   \sum_{z\in\{\mathrm{RED},\mathrm{INV}\}} b_t(z)\Delta_z(t)>c_q ,
   \label{eq:commitment-query}
 \end{equation}
-where $\kappa_t$ is the number of movement steps to segment entry, $c_q$ is
-the query cost, and $\Delta_z(t)$ is the nonnegative travel and reversal cost
-saved by changing route before entry. The outcome-aware rule adds the
-estimated terminal loss $p_{\mathrm{miss}}(t)L_z$ to $\Delta_z(t)$, where
-$L_z$ is the loss from missing the change and $p_{\mathrm{miss}}(t)$
-estimates the chance that the Info-age-3 fallback misses it.
-Appendix~\ref{app:commitment-experiments} gives the estimate.
+where $\kappa_t$ is the number of movement steps to segment entry and
+$\Delta_z(t)$ is the travel and reversal cost saved by changing route before
+entry. The \emph{outcome-aware} variant adds the expected terminal loss
+$p_{\mathrm{miss}}(t)L_z$ of missing the change
+(Appendix~\ref{app:commitment-experiments}). Both fall back on Info-age-3
+otherwise.
 
 \subsection{General-purpose POMDP solvers}
 \label{sec:solvers-method}
-To measure what the sufficient statistic buys, we give three standard solvers the
-same model and score every policy in the same simulator.
-
-\textbf{SARSOP} \citep{kurniawati2008sarsop} is an offline point-based solver. We
-export each setting as a flat POMDP with state (time, position, status,
-pending reply), which has 1{,}274--4{,}955 reachable states, 9 actions (illegal
-actions cost 1{,}000) and 4 observations. A test propagates the exact planner's
-policy through this model without sampling and recovers its value to
-within $10^{-9}$. SARSOP needs a discount below 1, so we
-use $\gamma=0.9999$, which changes any return by under 0.2\%. We run the reference
-solver with 10\,s and 60\,s limits.
-
-\textbf{POMCP} \citep{silver2010monte} runs Monte Carlo tree search over
-action--observation histories with the UCB1 rule
-\citep{auer2002finite}. Because the exact belief is known
-(Lemma~\ref{lem:belief}), we sample each simulation's root state from it
-exactly. The rollout moves along a shortest route to ED. We checked the joint
-distribution of current status, pending report status, and arrival time against
-the analytic model. With matched status and delay draws, the POMCP model
-reproduced all 12{,}960 simulator steps in 1{,}152 scripted episodes across
-the three delay profiles.
-
-\textbf{DESPOT} \citep{ye2017despot} searches a sparse tree built from $K$
-sampled scenarios (a start state plus a fixed random-number stream), with
-regularization $\lambda$ against overfitting to the scenarios. We implement the
-anytime algorithm of \citet{ye2017despot} (their Algorithms 1--6), following the
-authors' reference code for details the paper leaves open. We use $K=500$ and
-$\xi=0.95$ as in the paper, a hindsight-optimization upper bound (exact per
-scenario here, since $z$ evolves independently of the robot), and either the
-shortest-route-to-ED default policy or the paper's mode-MDP default policy.
-
-\textbf{Tuning.} Each online solver is tuned separately for each budget, on
-seeds 0--199 at the default delay and $\crev=10$, disjoint from the evaluation
-seeds. POMCP uses $c\in\{1,3,10,30,100,300\}$ with either a uniform random or
-shortest-route-to-ED rollout. The original 10{,}000-simulation tuning used
-five shortest-route settings, including $c=160$. A follow-up on the same
-tuning seeds completed the eight missing configurations, for 13 in total.
-The shortest-route rollout with $c=100$ still had the highest mean reward
-(23.195). The best $c$ at 100 and 1{,}000 simulations was 100 and 10,
-respectively. For DESPOT we pick $\lambda\in\{0,0.01,0.1,1,10\}$ and the
-default policy.
+To measure what the sufficient statistic buys, we give three standard solvers
+the same model and score every policy in the same simulator.
+\textbf{SARSOP} \citep{kurniawati2008sarsop}: we export each setting as a flat
+POMDP over (time, position, status, pending reply), with 1{,}274--4{,}955
+reachable states, and run the reference solver with $\gamma=0.9999$ (changing
+any return by under 0.2\%) and 10\,s and 60\,s limits. Propagating the exact
+planner's policy through this model recovers its value to within $10^{-9}$.
+\textbf{POMCP} \citep{silver2010monte} runs UCB1 tree search
+\citep{auer2002finite}, sampling root states from the exact belief
+(Lemma~\ref{lem:belief}) with a shortest-route-to-ED rollout; its model
+reproduced all 12{,}960 simulator steps in matched scripted episodes.
+\textbf{DESPOT} \citep{ye2017despot}: we implement the anytime algorithm
+(their Algorithms 1--6) with $K=500$ scenarios, $\xi=0.95$, a hindsight upper
+bound, and a shortest-route or mode-MDP default policy. Online solvers are
+tuned per budget on disjoint seeds (Appendix~\ref{app:solvers}).
 
 % ============================================================================
 \section{Experimental setup}
 \label{sec:setup}
 \textbf{Grid.} Three delay profiles (immediate, $D=0$; default,
 $P(D=0,1,2,3)=(0.4,0.3,0.2,0.1)$; fixed, $D=3$) crossed with
-$\crev\in\{0,10,20\}$ give 9 settings. Each uses evaluation seeds 1000--1499. A
-seed fixes the whole status trajectory and the delay of each query in order, so
-all policies face the same request changes (a paired design).
+$\crev\in\{0,10,20\}$ give 9 settings, each evaluated on seeds 1000--1499. A
+seed fixes the status trajectory and the delay of each query, so all policies
+face the same request changes (a paired design).
 \textbf{Metrics.} Mean total reward, correct-delivery rate, queries per
-episode, and decision time. \textbf{Statistics.} We report paired reward
-differences against the exact planner with 95\% percentile bootstrap intervals
-over seeds (2{,}000 resamples, the same resamples for every comparison).
-\textbf{Scaling.} We generate 10 seeded random hospital graphs at each of 20, 50
-and 100 nodes. Every graph keeps a length-3 commitment edge on a shortest
-supply-to-ED route, an alternative unit, edge lengths 1--3 and a shortest
-route of 7--15 steps. These runs use the default delay, $\crev=10$ and seeds
-1000--1199. \textbf{Lateness.} An optional cost $c_\ell\in\{0,1,2,4\}$ is charged
-for every step that ends with the request still valid; $c_\ell=0$ reproduces all
-other results exactly. \textbf{Hardware.} Juli's experiments ran on an Apple M5
-laptop (10 cores) with Python 3.13 and NumPy 2.5 \citep{harris2020array};
-figures use Matplotlib \citep{hunter2007matplotlib}. Online solvers ran in 8 worker
-processes, so their decision times are approximate. SARSOP ran single-threaded
-on an otherwise idle machine. Code and data for every number are in the project
-repository.
+episode and decision time. We report paired reward differences against the
+exact planner with 95\% percentile bootstrap intervals (2{,}000 resamples).
+\textbf{Scaling.} 10 seeded random hospital graphs at each of 20, 50 and 100
+nodes, each with a length-3 commitment edge on a shortest supply-to-ED route,
+an alternative unit, edge lengths 1--3 and a shortest route of 7--15 steps
+(default delay, $\crev=10$, seeds 1000--1199).
+\textbf{Lateness.} An optional cost $c_\ell\in\{0,1,2,4\}$ per step that ends
+with the request still valid; $c_\ell=0$ reproduces all other results.
+Hardware and commands are in Appendix~\ref{app:solvers}.
 
 % ============================================================================
 \section{Results}
 \label{sec:results}
 
-\subsection{Main grid}
-% Sources: results/planner/episodes.csv, results/pomdp_baselines/episodes.csv;
-% paired bootstrap as in writeup/juli/solver_table.py.
+% Sources: results/planner/episodes.csv, results/pomdp_baselines/episodes.csv,
+% results/baseline_sweep/policy_summary.csv; paired bootstrap as in
+% writeup/juli/solver_table.py.
 \begin{table}[t]
 \centering
-\caption{Mean reward on the main grid (500 paired episodes per setting) and the
-paired gap to the exact planner, with 95\% bootstrap CI.}
+\caption{Mean reward on the main grid (500 paired episodes per setting), with
+the paired gap of myopic VOI to the exact planner (95\% bootstrap CI). QMDP
+scores $-21.5$ and Never $1.0$ in every setting; all heuristics are in
+Table~\ref{tab:heuristic-grid}.}
 \label{tab:main}
 \small
 \begin{tabular}{llrrrr}
 \toprule
-Delay & $\crev$ & Exact planner & Myopic VOI & gap to planner & QMDP \\
+Delay & $\crev$ & Exact planner & Myopic VOI & VOI gap to planner & Outcome-aware \\
 \midrule
-Immediate & 0  & \textbf{41.3} & 18.6 & $-22.7$ [$-27.5$, $-18.4$] & $-21.5$ \\
-Immediate & 10 & \textbf{40.6} & 18.6 & $-22.0$ [$-26.4$, $-17.8$] & $-21.5$ \\
-Immediate & 20 & \textbf{40.6} & 18.6 & $-22.0$ [$-26.4$, $-17.8$] & $-21.5$ \\
-Default   & 0  & \textbf{31.0} & 24.4 & $-6.6$ [$-10.9$, $-1.9$]  & $-21.5$ \\
-Default   & 10 & \textbf{31.1} & 22.6 & $-8.5$ [$-13.1$, $-3.7$]  & $-21.5$ \\
-Default   & 20 & \textbf{30.4} & 22.5 & $-7.9$ [$-12.5$, $-3.0$]  & $-21.5$ \\
-Fixed 3   & 0  & \textbf{16.4} & 14.7 & $-1.7$ [$-8.8$, $5.2$]    & $-21.5$ \\
-Fixed 3   & 10 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-21.5$ \\
-Fixed 3   & 20 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-21.5$ \\
+Immediate & 0  & \textbf{41.3} & 18.6 & $-22.7$ [$-27.5$, $-18.4$] & 29.3 \\
+Immediate & 10 & \textbf{40.6} & 18.6 & $-22.0$ [$-26.4$, $-17.8$] & 35.5 \\
+Immediate & 20 & \textbf{40.6} & 18.6 & $-22.0$ [$-26.4$, $-17.8$] & 33.9 \\
+Default   & 0  & \textbf{31.0} & 24.4 & $-6.6$ [$-10.9$, $-1.9$]  & 20.9 \\
+Default   & 10 & \textbf{31.1} & 22.6 & $-8.5$ [$-13.1$, $-3.7$]  & 18.6 \\
+Default   & 20 & \textbf{30.4} & 22.5 & $-7.9$ [$-12.5$, $-3.0$]  & 17.2 \\
+Fixed 3   & 0  & \textbf{16.4} & 14.7 & $-1.7$ [$-8.8$, $5.2$]    & $-5.6$ \\
+Fixed 3   & 10 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-5.6$ \\
+Fixed 3   & 20 & \textbf{17.2} & 14.7 & $-2.5$ [$-5.0$, $-0.0$]   & $-5.6$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main} shows that the exact planner scores highest of these
-policies in every setting. Myopic VOI is the strongest cheap baseline when replies are delayed.
-With immediate replies it over-queries (6.0 queries per episode) and trails by
-22, because it cannot see that querying later is cheaper. QMDP scores $-21.46$
-in every setting. It assumes the status will be revealed for free, so it never
-queries. Waiting near the hedge point always looks valuable to it, so it stays
-there until the last step and then delivers to ALT. By then the request is
-usually invalid (79\% of its episodes).
-\paragraph{Commitment-aware policies.}
-Both commitment rules use the Info-age-3 fallback in the main-grid
-comparison (Table~\ref{tab:heuristic-grid}). In the paired ablations,
-we set the reversal cost to zero in the query rule
-while holding the simulator rewards fixed. With immediate replies at
-reversal costs 10 and 20, both rules gained 17.796 and 20.216 points,
-respectively. In those settings the reversal term increased mean queries
-from 1.432 to 1.752 per episode. With default delays at reversal cost 20,
-the original rule gained 7.498 points and the outcome-aware rule tied
-its ablated version. Appendix~\ref{app:commitment-experiments} reports
-paired intervals and results without the fallback.
+\textbf{Main grid.} The exact planner scores highest in every setting
+(Table~\ref{tab:main}). Myopic VOI is the strongest cheap baseline when
+replies are delayed. With immediate replies it over-queries (6.0 queries per
+episode) and trails by 22, because it cannot see that querying later is
+cheaper. QMDP never queries: waiting near the hedge point always looks
+valuable to it, so it stays there until the last step and then delivers to
+ALT, by which time the request is usually invalid (79\% of episodes).
+The outcome-aware rule is the best heuristic (or tied for best) unless
+replies take a fixed 3 steps, where every query heuristic does poorly. Ablating the reversal term from the query
+rule (while keeping it in the simulator) costs 17.8 and 20.2 reward with
+immediate replies at $\crev=10,20$, and 7.5 for the original rule at default
+delay and $\crev=20$ (Table~\ref{tab:commitment-ablation}). Still, the rules
+trail the exact planner throughout, including at every level of a
+one-factor sensitivity study (36.4 vs.\ 19.6 at the nominal setting).
 
-In the sensitivity study, the exact planner had higher mean reward than
-the outcome-aware rule at every tested level. At the nominal setting
-their means were 36.440 and 19.635, respectively, on 200 matched scenarios.
-
-\subsection{When is querying optimal?}
+\textbf{When is querying optimal?}
 % Source: writeup/juli/query_structure.py -> query_structure_{table,sim}.csv.
-Because the planner is exact, its Q-values reveal the structure of the optimal
-query rule. We fix a position on the supply-to-ED route, a time, a last
-report of \textsc{Act} and no pending query, and ask at which report ages
-$a=t-\tau$ a query is strictly optimal. Over the 9 settings this gives 1{,}071
-(position, time) pairs. Querying is optimal at some age in 627 of them, and in
-600 of those (96\%) the rule is a threshold: query iff $a\ge a^*(\ell,t)$.
-The threshold depends strongly on location (Table~\ref{tab:threshold}). It is
-low at decision points: J2, where the route to ALT branches off, and J3, just
-before $\sigma$. It is high or infinite elsewhere. With immediate replies,
-querying at the supply room is never optimal, because the reply can wait until
-J2. With a fixed 3-step delay, the low thresholds move upstream to the supply
-room and J1, so that the reply arrives in time for the branch. A single global
-age threshold cannot express this location dependence.
+Because the planner is exact, its Q-values reveal the optimal query rule. For
+each position on the supply-to-ED route and time, with last report
+\textsc{Act} and no pending query, we find the report ages $a=t-\tau$ at which
+a query is strictly optimal. Of 1{,}071 (position, time) pairs over the 9
+settings, querying is optimal at some age in 627, and in 600 of those (96\%)
+the rule is a threshold: query iff $a\ge a^*(\ell,t)$. The threshold depends
+strongly on location (Table~\ref{tab:threshold}): it is low at J2, where the
+route to ALT branches off, and J3, just before $\sigma$, and high elsewhere.
+With a fixed 3-step delay the low thresholds move upstream to the supply room
+and J1, so that the reply arrives in time for the branch. A single global age
+threshold cannot express this.
 
 \begin{table}[t]
 \centering
@@ -406,8 +358,6 @@ Fixed 3   & 1   & 2 & 2 & 1 & 3, 4   & 6 \\
 \end{tabular}
 \end{table}
 
-\subsection{Comparison with general-purpose POMDP solvers}
-\label{sec:solvers}
 % Sources: writeup/juli/solver_table.csv (python writeup/juli/solver_table.py),
 % results/sarsop/bounds.csv, figure from writeup/juli/plot_solvers.py.
 \begin{figure}[t]
@@ -420,72 +370,27 @@ solve time. The exact planner builds its table once, in 0.06--0.32\,s.}
 \label{fig:solvers}
 \end{figure}
 
-Figure~\ref{fig:solvers} summarizes the original comparison. All 18
-\textbf{SARSOP} runs bracket the exact discounted optimum at the precision
-reported by APPL. With immediate replies the solver closes the bound gap
-in 0.1--0.2\,s. With delayed replies the gap is at most 1.63 after 60\,s.
-The 60\,s policies match the exact planner's undiscounted reward on all 500
-episodes in eight of nine settings. The mean paired gap in the remaining
-setting (default delay, $\crev=10$) is $-0.49$ [$-1.22$, $0.00$].
-The exact planner builds its policy in 62--319\,ms.
+\textbf{General-purpose solvers} (Figure~\ref{fig:solvers}).
+\emph{SARSOP}'s 60\,s policies match the exact planner's reward on all 500
+episodes in eight of nine settings; in the ninth (default delay, $\crev=10$)
+the paired gap is $-0.49$ [$-1.22$, $0.00$]. On 1{,}500 fresh seeds it matched
+on every episode. But with delayed replies it needs up to 60\,s where the
+planner needs 62--319\,ms.
+\emph{DESPOT} with 100 explorations per decision comes within 1.4--5.3 reward
+in all 9 settings (significant in 4), and 1{,}000 explorations do not
+significantly help. Its hindsight bound is loose because a scenario that knows
+the future never needs to query (Appendix~\ref{app:solver-results}).
+\emph{POMCP} improves with budget, but its gap is significant in all 27
+(budget, setting) pairs: at 10{,}000 simulations it trails by 5.1 [1.4, 8.6],
+7.3 [2.4, 12.1] and 15.3 [10.2, 20.4] for immediate, default and fixed
+delays. In 60 analyzed episodes, 39\% of its regret comes from one choice:
+from the hedge point it commits to ALT, because an immediate delivery is
+scored exactly while every alternative is scored by a weak rollout. Long,
+sparsely rewarded information-gathering plans with delayed observations are
+a known hard case for sample-based tree search.
 
-\textbf{DESPOT} with 100 explorations per decision comes within 1.4--5.3 reward
-of the planner in all 9 settings. The gap is significant in 4 of them, at
-1--4\,s per episode. Ten times the budget does not reliably help. With 1{,}000
-explorations (mode-MDP default, $\lambda=0.1$; 33--37\,s per episode) the gaps
-at $\crev=10$ are 3.3 [$-0.5$, 6.9], 1.0 [$-3.1$, 4.8] and 5.9 [2.6, 9.3] for
-immediate, default and fixed 3-step delays. Against 100 explorations on the
-same seeds the change is $+1.2$ [$-2.5$, 5.1], $+2.3$ [$-1.2$, 5.7] and
-$-1.2$ [$-5.5$, 3.1], none significant, as tuning had suggested (28.66 vs
-28.66 on the tuning seeds). Its hindsight upper bound is loose: at the root of the
-default-delay, $\crev=10$ setting, its bounds after 1{,}000 explorations are
-[23.4, 52.6] around an optimum of 30.5, because a scenario that knows the
-future never needs to query. The paper's mode-MDP default policy has the
-opposite problem. It acts on the most likely \emph{hidden} status of the sampled
-scenarios, so its ``lower bound'' (38.7 at the same root) exceeds the true
-optimum. \citet{ye2017despot} note that such scenario-based policies can overfit.
-
-\textbf{POMCP} improves with budget but stays well below the planner. The gap
-is significant in all 27 (budget, setting) pairs. At 10{,}000 simulations per
-decision (2--5\,s per episode) it trails by 5.1 [1.4, 8.6] with immediate
-replies, 7.3 [2.4, 12.1] at the default delay and 15.3 [10.2, 20.4] with a fixed
-3-step delay. An analysis of its decisions (60 episodes at 1{,}000 simulations,
-default delay) attributes 39\% of its regret against the exact Q-values to one
-choice. From the hedge point it commits to ALT, because an immediate delivery
-is scored exactly while every alternative is scored by a weak rollout. Long,
-sparsely rewarded information-gathering plans with delayed observations are a
-known hard case for sample-based tree search. DESPOT's scenario-based bounds
-handle them better than POMCP's rollouts, but neither matches enumerating the
-compact statistic.
-
-% Source: results/solver_audit/paired_vs_despot.csv.
-\textbf{Direct paired comparison.} With $\crev=10$, the mean gaps for
-POMCP (10{,}000 simulations) minus DESPOT (1{,}000 explorations) were
-$-1.80$ [$-6.54$, $2.96$], $-6.25$ [$-10.62$, $-2.10$], and
-$-9.38$ [$-15.14$, $-3.90$] for immediate, default, and fixed three-step
-delays, respectively. The corresponding gaps for SARSOP (60\,s search
-cap) minus DESPOT were $3.32$ [$-0.47$, $6.94$], $0.52$ [$-3.60$, $4.47$],
-and $5.87$ [$2.58$, $9.28$]. Each contrast uses the same 500 paired
-scenarios and the respective solver's budget convention.
-
-% Source: results/solver_audit/fresh_confirmation.csv and
-% results/solver_audit/confirmation/sarsop_solve_metadata.json.
-\textbf{Fresh-seed confirmation.} We repeated the seven-node comparison
-for POMCP and SARSOP at $\crev=10$ with 500 new paired scenarios per delay
-profile (seeds 2000--2499). POMCP kept its original tuned settings and used
-a separate search random stream. At 10{,}000 simulations per decision, it
-trailed the exact planner by 6.21 [2.64, 9.95], 12.36 [6.81, 17.42], and
-13.92 [9.15, 19.03] reward with immediate, default, and fixed three-step
-replies, respectively (95\% paired bootstrap intervals). SARSOP matched the
-exact planner's undiscounted reward on all 1{,}500 episodes. Exact
-probability propagation through the saved SARSOP policies also recovered
-the optimal expected reward within $10^{-10}$ in each of the three settings.
-SARSOP used a 60\,s search cap and took 0.27--67.39\,s of solver wall time,
-including model loading and policy export.
-
-\subsection{Scaling to larger hospital graphs}
-% Sources: results/scaling/{graphs,summary,episodes}.csv; gaps and per-graph ratios from
-% writeup/juli/scaling_gaps.py; scaling.png from scaling/plot.py.
+% Sources: results/scaling/{graphs,summary,episodes}.csv; writeup/juli/scaling_gaps.py;
+% results/scaling/solvers/pomcp_1000_by_size.csv; results/scaling/solvers/sarsop_60s_graph50_g0/.
 \begin{table}[t]
 \centering
 \caption{Exact planner cost on random graphs (10 graphs per size; mean, with range).}
@@ -502,141 +407,47 @@ Nodes & $P$ & States (k) & Bound (k) & Setup (s) & Peak memory (MB) \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{scaling.png}
-\caption{Left: mean reward (95\% CI, 2{,}000 episodes per bar) by policy and graph
-size. Right: exact-planner setup time against states visited, one point per graph.}
-\label{fig:scaling}
-\end{figure}
+\textbf{Scaling.} Table~\ref{tab:scaling} confirms Corollary~\ref{cor:size}:
+state counts are 41--68\% of the bound, and setup costs 11.6--18.9\,$\mu$s per
+state, so time and memory grow roughly linearly in $P$; a 100-node graph needs
+about 7\,s and 93\,MB in pure Python. The planner beats myopic VOI by 4.9, 4.6
+and 4.3 at 20, 50 and 100 nodes (95\% CIs [3.4, 6.5], [3.1, 5.9], [2.9, 5.8])
+and the commitment policy by 19.5--26.3 (Figure~\ref{fig:scaling} in the
+appendix). POMCP (1{,}000 simulations) trails on all 30 layouts, by 28.1, 28.8
+and 32.2 on average at each size. On a 50-node pilot layout SARSOP matched the
+planner on all 200 episodes, but needed 260\,s and a 3.03\,GiB policy file.
 
-Table~\ref{tab:scaling} confirms Corollary~\ref{cor:size}. State counts are
-41--68\% of the bound on each graph, and setup costs 11.6--18.9\,$\mu$s per state
-(12.4--13.5 on average per size), so time and memory grow roughly linearly in
-$P$. A 100-node graph needs about 7\,s and
-93\,MB in pure Python. As on the 7-node map, the planner is best and myopic VOI second at
-every size (Figure~\ref{fig:scaling}). On matched episodes the planner beats
-myopic VOI by 4.9, 4.6 and 4.3 at 20, 50 and 100 nodes (95\% CIs [3.4, 6.5],
-[3.1, 5.9], [2.9, 5.8]) and the commitment policy by 19.5--26.3. These intervals resample
-episodes, not graphs. Myopic VOI needs no table, and all its decisions in 200
-episodes take 0.12--1.6\,s per graph, less than the planner's setup alone on
-every graph.
-% Sources: results/scaling/solvers/pomcp_1000_by_size.csv and
-% results/scaling/solvers/sarsop_60s_graph50_g0/.
-
-\textbf{POMCP.} At 1{,}000 simulations per decision, POMCP used the
-shortest-route-to-ED rollout and $c=10$ selected on the seven-node map.
-It earned lower mean reward than the exact planner on all 30 layouts.
-At 20, 50, and 100 nodes, the mean paired gaps (POMCP minus exact) were
-$-28.09$ [$-33.80$, $-22.72$], $-28.81$ [$-35.05$, $-23.15$], and
-$-32.24$ [$-39.38$, $-25.38$], respectively. The 95\% bootstrap intervals
-resample layouts and shared scenario seeds in 2{,}000 draws.
-
-\textbf{SARSOP pilot.} On one 50-node layout (graph 0), SARSOP matched the
-exact planner's undiscounted reward on all 200 paired episodes. Both averaged
-21.425 reward and made 82 correct deliveries. The flat model had 42{,}365
-states. The solver reached its 60\,s search cap and took 260\,s of wall time
-including model loading and policy export. The exported policy occupied
-3.03\,GiB. At $\gamma=0.9999$, the final bounds at the initial belief
-[20.9179, 20.9762] contained the exact discounted value of 20.9185.
-% Pending on the scaling layouts: POMCP at 10,000 simulations and DESPOT at
-% 100 explorations. The SARSOP result above is a single-layout pilot.
-
-\subsection{Robustness: adding a lateness cost}
 % Source: results/lateness/{summary,episodes}.csv.
-With only a step cost of 1, delay is cheap, and the planner exploits it. With
-immediate replies it walks to the hedge point and polls there. In a test
-episode where the request stays active, it delivers at $t=17$, although the
-shortest route takes 7 steps. With $c_\ell=2$ it delivers at $t=10$. In the full
-sweep (Table~\ref{tab:lateness}), the first tested lateness charges that
-eliminated hedge queries under immediate replies were 1, 2 and 4 at reversal
-costs 0, 10 and 20: a costly reversal makes waiting for information more
-valuable. Under default delays the hedge-query rate stayed at 35\% at reversal
-costs 0 and 10, and fell from 59\% to 35\% at reversal cost 20. There the
-planner waits for a reply already in flight, which is rational hedging, not an
-artifact. Across all 36 (delay, $\crev$, $c_\ell$) settings and 126{,}000
-episodes, no policy significantly beats the planner on matched episodes (the
-closest is a non-significant 0.26 in the commitment policy's favour).
-
-% Summer follow-up: dd92024 (urgency trace audit and query-budget controls).
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{urgency_workshop.png}
-  \caption{\textbf{Urgency changes checking behavior and delivery timing.}
-    Panels A and B show the share of all episodes with a correct delivery to
-    either destination by each step. Panel C shows the share with at least
-    one visit, query, or wait with an outstanding reply at the hedge point
-    one step from J2 toward ALT. Pending status is measured before the wait
-    action. Immediate replies leave no outstanding reply at a decision.
-    Each condition uses the same 500 scenario seeds, a 20-step horizon,
-    query cost 2, and reversal cost 10. The lateness charge applies to
-    steps that end with a valid request.}
-  \label{fig:workshop-urgency}
-\end{figure}
-
-\paragraph{Urgency and delayed replies.}
-On the simulated hospital graph, raising the per-step lateness charge
-from 0 to 2 reduced hedge queries from 500 to 0 of 500 episodes with
-immediate replies (Figure~\ref{fig:workshop-urgency}). With default delays,
-352 of 500 episodes visited the hedge and 175 queried there at either
-charge. Episodes with a pending-reply wait at the hedge changed from 215
-to 214. Under immediate replies, correct deliveries by step 10 rose from
-193 to 224, while correct deliveries by the 20-step horizon fell from 274
-to 257. The step-10 comparison is exploratory. Under default delays, 180
-episodes delivered correctly by step 10 in each setting, and correct
-deliveries by the horizon changed from 241 to 240.
-
-\paragraph{One-query control.}
-In a separate exact comparison at J2 ($t=2$, query cost 5 and lateness
-charge 4), we matched two reply-delay laws on mean delay and on the
-probability of replying within one or two steps. The exact planner moved
-toward J3 under law~A and queried under law~B when multiple queries were
-available. With a one-query budget that allowed the query to be deferred,
-moving toward J3 was optimal under both laws, with the J4--ALT detour open
-or removed. In the corresponding one-query rollouts with a shared route
-to J2, the outcome-aware commitment rule with an information-age fallback
-matched a fixed J2 query on reward, query count, and terminal outcome in
-all 2{,}000 paired episodes.
-
-\begin{table}[t]
-\centering
-\caption{Share of exact-planner episodes that query at the hedge point, by
-lateness cost $c_\ell$ (500 episodes per entry).}
-\label{tab:lateness}
-\small
-\begin{tabular}{llcccc}
-\toprule
-Delay & $\crev$ & $c_\ell=0$ & 1 & 2 & 4 \\
-\midrule
-Immediate & 0 / 10 / 20 & 1 / 1 / 1 & 0 / 1 / 1 & 0 / 0 / 1 & 0 / 0 / 0 \\
-Default   & 0 / 10 / 20 & .35 / .35 / .59 & .35 / .35 / .35 & .35 / .35 / .35 & .35 / .35 / .35 \\
-Fixed 3   & 0 / 10 / 20 & 0 / .71 / .71 & 0 / 0 / .71 & 0 / 0 / 0 & 0 / 0 / 0 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\textbf{Robustness to a lateness cost.} With only a step cost of 1, delay is
+cheap and the planner exploits it: with immediate replies it waits and polls at
+the hedge point, delivering at $t=17$ in an episode whose shortest route takes
+7 steps. With $c_\ell=2$ it delivers at $t=10$. Hedge queries under immediate
+replies vanish at $c_\ell=1,2,4$ for $\crev=0,10,20$: a costly reversal makes
+waiting for information more valuable. Under default delays 35\% of episodes
+still query at the hedge point, because the planner waits for a reply already
+in flight, which is rational hedging (Table~\ref{tab:lateness},
+Figure~\ref{fig:workshop-urgency}). Across all 36 (delay, $\crev$, $c_\ell$)
+settings and 126{,}000 episodes, no policy significantly beats the planner.
 
 % ============================================================================
 \section{Discussion and limitations}
-Three conclusions follow. First, the structure of the problem matters more than
-solver power. Because reports are exact and delays are uninformative, a
-five-number state suffices. A purpose-built exact planner is then optimal. With
-delayed replies it is two orders of magnitude cheaper than SARSOP, and it is far
-better than online tree search at lower cost. Second, the optimal query rule
-is ``check when the information is old \emph{and} a decision point is near''.
-An information-age threshold that depends on location captures 96\% of it, which
-motivates commitment-aware heuristics. Third, cheap model-based rules are
-competitive only when replies are delayed: myopic VOI trails the planner by 2--8
-there, but by 22 with immediate replies.
+Three conclusions follow. First, the structure of the problem matters more
+than solver power. Because reports are exact and delays are uninformative, a
+five-number state suffices, and a purpose-built exact planner is optimal, two
+orders of magnitude cheaper than SARSOP with delayed replies and far better
+than online tree search. Second, the optimal query rule is ``check when the
+information is old \emph{and} a decision point is near''; a location-dependent
+age threshold captures 96\% of it, which motivates commitment-aware
+heuristics. Third, cheap model-based rules are competitive only when replies
+are delayed: myopic VOI trails the planner by 2--8 there, but by 22 with
+immediate replies.
 
 \textbf{Limitations.} The graph, transition matrix, rewards and delay profiles
-are synthetic. There is one request and one commitment segment, and the robot
-does not affect the request. The theory needs exact reports and delays that do
-not depend on the status. Lost replies keep the theory intact if losses are
-independent of $z$, but noisy reports or status-dependent delays break it and
-would require a likelihood-weighted belief. Online solver budgets were tuned at
-one setting and timed on a shared machine. The heuristic scaling intervals
-reflect variation across seeds. The POMCP intervals also reflect variation
-across layouts. The SARSOP scaling pilot covers one layout.
+are synthetic, with one request and one commitment segment. The theory needs
+exact reports and status-independent delays; lost replies are fine if losses
+are independent of $z$, but noisy reports or status-dependent delays would
+require a likelihood-weighted belief. Online solvers were tuned at one setting
+and timed on a shared machine, and the SARSOP scaling pilot covers one layout.
 \textbf{Future work.} Noisy or status-dependent replies, several concurrent
 requests, learning $T$ and $p_D$ from hospital logs, and a closed-form,
 location-dependent threshold rule distilled from the exact planner.
@@ -644,28 +455,42 @@ location-dependent threshold rule distilled from the exact planner.
 \section{Conclusion}
 Whether a delivery robot should check its task depends on how stale its
 information is and how close it is to a costly commitment. For delayed,
-timestamped reports we showed that the latest report and the pending query's
-send time are a sufficient statistic. This makes exact planning tractable and
-fast. No heuristic or general-purpose solver we tried significantly beats the
-resulting policy, including on graphs of up to 100 nodes and under urgency.
-SARSOP matched its episode rewards on the 50-node pilot layout with a 60\,s
-search cap and 260\,s of solver wall time.
+timestamped reports, the latest report and the pending query's send time are a
+sufficient statistic, which makes exact planning tractable and fast. No
+heuristic or general-purpose solver we tried significantly beats the resulting
+policy, including on graphs of up to 100 nodes and under urgency.
 
 \section*{Contributions}
-\textbf{Juli:} the sufficient-statistic theory and proofs
-(Section~\ref{sec:theory}); QMDP and myopic-VOI baselines; the analysis of when
-querying is optimal; the scaling study on random graphs; the lateness study;
-the SARSOP export, POMCP and DESPOT implementations, tuning and evaluation; and the
-corresponding sections of this report.
-\par\noindent\textbf{Summer Li} developed the commitment-aware query rule
-and extended it to account for the cost of missing a change in the delivery
-request. She evaluated the rule in paired ablations and compared it with
-heuristic baselines in the sensitivity study. She compared policies under
-a one-query budget, reanalyzed traces from Juli's lateness study, and
-prepared the urgency figure and accompanying results text. She also ran the
-POMCP scaling experiment at 1,000 simulations per decision and the 50-node
-SARSOP pilot.
-\teammate{Jolie: reproduction, paired evaluation, related work, paper integration. Please edit to match what each person did.}
+\textbf{Juli Huang} drafted the paper's first content (the theory, baseline
+and scaling sections) and the full report, then merged in and fact-checked her
+teammates' sections. She built the core code: the request-status model with
+delayed-report belief updates, the hospital-graph simulator, the Never,
+Periodic and Info-age baselines, and their tests. She implemented the exact
+belief-state planner and proved the sufficient-statistic results. She added the
+Info-age fallback to the commitment rule and reran its ablation. She
+implemented QMDP and myopic VOI and ran the query-structure analysis, the
+scaling study and the lateness study. She implemented the SARSOP export, POMCP
+and DESPOT, tuned and evaluated all three, and wrote the solver table and
+figure scripts.
+\par\noindent\textbf{Summer Li} set up the repository, developed the commitment-aware query
+rule and its outcome-aware extension, and ran the paired ablations and the
+sensitivity study. She also ran the one-query-budget comparison, the urgency
+reanalysis and figure, the POMCP scaling experiment and the 50-node SARSOP
+pilot.
+\par\noindent\textbf{Jolie Li} ran the baseline sweep and the paired comparison against the
+commitment rule and the planner. She also pinned the environment, recorded
+single-machine timings, wrote the reproduce-all script and the combined
+results, verified the references, and drafted the related-work and
+experimental-setup sections. She merged the team's branches.
+
+\section*{AI Disclosure Statement}
+We used ChatGPT and Claude to help search for related work, write and debug
+parts of the experiment code, format LaTeX, and suggest wording and edits to
+shorten this report. We designed the model and experiments ourselves, checked
+AI-assisted code with unit tests and against our own calculations, verified
+every reported number against our result files and every reference against
+its source, and take responsibility for the technical decisions and final
+content of this paper.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -710,39 +535,178 @@ $P$ positions and at most $H(H+1)/2$ pairs $\tau\le t<H$. An action leads to no
 arrival, or to an arrival with one of three statuses.
 \end{proof}
 
-\section{Solver details}
+\section{Solver and implementation details}
 \label{app:solvers}
 % Sources: results/sarsop/bounds.csv, results/pomcp/tuning*.csv, results/despot/tuning_*.csv.
-\textbf{SARSOP export.} The pending-reply component is \emph{none}, \emph{arrived
-with status $j$ this step} (so that the observation can depend on the state), or
-\emph{status $j$ arriving in $k\ge1$ steps}, plus one absorbing end state. Rewards
-are expected immediate rewards $R(s,a)$. We use the reference solver
-(\texttt{pomdpsol}, \url{https://github.com/AdaCompNUS/sarsop}), built on arm64
-macOS with three compiler-flag and header fixes; on the bundled Tiger problem it
-reproduces the known optimum, 19.371. Its bounds bracket the planner's value under
-the file's discount convention (future rewards discounted, the current step's
-reward not).
+\textbf{Heuristic details.} Periodic-3 measures the first interval from
+departure. Both query heuristics require a free channel. The commitment rule
+applies only if the route through $\sigma$ is a shortest route to ED and the
+entry decision falls before the horizon.
 
-\textbf{POMCP.} The tuned settings are the shortest-route rollout with $c=100$
-(100 simulations), $c=10$ (1{,}000) and $c=100$ (10{,}000). A uniformly random
-rollout was worse at both budgets where we tried it.
+\textbf{SARSOP export.} The flat POMDP has 9 actions (illegal actions cost
+1{,}000) and 4 observations. The pending-reply component is \emph{none},
+\emph{arrived with status $j$ this step} (so that the observation can depend on
+the state), or \emph{status $j$ arriving in $k\ge1$ steps}, plus one absorbing
+end state. Rewards are expected immediate rewards $R(s,a)$. We use the
+reference solver (\texttt{pomdpsol}, \url{https://github.com/AdaCompNUS/sarsop}),
+built on arm64 macOS with three compiler-flag and header fixes; on the bundled
+Tiger problem it reproduces the known optimum, 19.371. Its bounds bracket the
+planner's value under the file's discount convention (future rewards
+discounted, the current step's reward not). All 18 SARSOP runs bracket the
+exact discounted optimum; with immediate replies the bound gap closes in
+0.1--0.2\,s, and with delayed replies it is at most 1.63 after 60\,s.
 
-\textbf{DESPOT.} $K=500$, $\xi=0.95$, a fixed number of explorations per decision
-(stopping early if the root gap closes) instead of a time limit, so that results
-do not depend on machine load. The tuned settings are the shortest-route default
-with $\lambda=0$ (100 explorations), and mode-MDP with $\lambda=0.1$ (1{,}000
-explorations; 28.66 vs 28.57 for the shortest-route default). Larger $\lambda$
-hurts: $\lambda=10$ prunes almost everything and scores about 1. Unit tests
-check that the scenario model matches the simulator, that the hindsight bound is a
-true upper bound, and that a closed search near the deadline chooses the exact
-planner's action.
+\textbf{POMCP.} We checked the joint distribution of current status, pending
+report status and arrival time against the analytic model; with matched draws
+the POMCP model reproduced all 12{,}960 simulator steps in 1{,}152 scripted
+episodes across the three delay profiles. Tuning used seeds 0--199 at the
+default delay and $\crev=10$, over $c\in\{1,3,10,30,100,300\}$ and a uniform
+random or shortest-route rollout. The tuned settings are the shortest-route
+rollout with $c=100$ (100 simulations), $c=10$ (1{,}000) and $c=100$
+(10{,}000; best of 13 configurations, mean 23.195). A uniformly random rollout
+was worse at both budgets where we tried it.
 
-\textbf{Reproducibility.} All episodes are seeded. The commands are
-\texttt{python run\_sarsop.py}, \texttt{run\_pomcp.py}, \texttt{run\_despot.py},
-\texttt{run\_lateness.py}, \texttt{python -m scaling.run}, \texttt{python -m
-scaling.solvers}, and \texttt{writeup/juli/solver\_table.py} for the solver
-table. Evaluation runs save every finished episode and resume after an
-interruption.
+\textbf{DESPOT.} We follow the authors' reference code for details the paper
+leaves open. A scenario is a start state plus a fixed random-number stream; the
+hindsight bound is exact per scenario here, since $z$ evolves independently of
+the robot. We use a fixed number of explorations per decision (stopping early
+if the root gap closes) instead of a time limit, so that results do not depend
+on machine load. Tuning over $\lambda\in\{0,0.01,0.1,1,10\}$ and the default
+policy selected the shortest-route default with $\lambda=0$ (100 explorations)
+and mode-MDP with $\lambda=0.1$ (1{,}000 explorations; 28.66 vs 28.57 for the
+shortest-route default). Larger $\lambda$ hurts: $\lambda=10$ prunes almost
+everything and scores about 1. Unit tests check that the scenario model matches
+the simulator, that the hindsight bound is a true upper bound, and that a
+closed search near the deadline chooses the exact planner's action.
+
+\textbf{Hardware and reproducibility.} Juli's experiments ran on an Apple M5
+laptop (10 cores) with Python 3.13 and NumPy 2.5 \citep{harris2020array};
+figures use Matplotlib \citep{hunter2007matplotlib}. Online solvers ran in 8
+worker processes, so their decision times are approximate; SARSOP ran
+single-threaded on an otherwise idle machine. All episodes are seeded. The
+commands are \texttt{python run\_sarsop.py}, \texttt{run\_pomcp.py},
+\texttt{run\_despot.py}, \texttt{run\_lateness.py}, \texttt{python -m
+scaling.run}, \texttt{python -m scaling.solvers}, and
+\texttt{writeup/juli/solver\_table.py} for the solver table. Evaluation runs
+save every finished episode and resume after an interruption.
+
+\section{Additional solver results}
+\label{app:solver-results}
+\textbf{DESPOT at 1{,}000 explorations} (mode-MDP default, $\lambda=0.1$;
+33--37\,s per episode). The gaps to the planner at $\crev=10$ are 3.3
+[$-0.5$, 6.9], 1.0 [$-3.1$, 4.8] and 5.9 [2.6, 9.3] for immediate, default and
+fixed 3-step delays. Against 100 explorations on the same seeds the change is
+$+1.2$ [$-2.5$, 5.1], $+2.3$ [$-1.2$, 5.7] and $-1.2$ [$-5.5$, 3.1], none
+significant, as tuning had suggested. At the root of the default-delay,
+$\crev=10$ setting, its bounds after 1{,}000 explorations are [23.4, 52.6]
+around an optimum of 30.5. The mode-MDP default policy acts on the most likely
+\emph{hidden} status of the sampled scenarios, so its ``lower bound'' (38.7 at
+the same root) exceeds the true optimum; \citet{ye2017despot} note that such
+scenario-based policies can overfit.
+
+% Source: results/solver_audit/paired_vs_despot.csv.
+\textbf{Direct paired comparison.} With $\crev=10$, the mean gaps for
+POMCP (10{,}000 simulations) minus DESPOT (1{,}000 explorations) were
+$-1.80$ [$-6.54$, $2.96$], $-6.25$ [$-10.62$, $-2.10$], and
+$-9.38$ [$-15.14$, $-3.90$] for immediate, default, and fixed three-step
+delays. The corresponding gaps for SARSOP (60\,s) minus DESPOT were
+$3.32$ [$-0.47$, $6.94$], $0.52$ [$-3.60$, $4.47$], and
+$5.87$ [$2.58$, $9.28$], on the same 500 paired scenarios.
+
+% Source: results/solver_audit/fresh_confirmation.csv and
+% results/solver_audit/confirmation/sarsop_solve_metadata.json.
+\textbf{Fresh-seed confirmation.} We repeated the seven-node comparison for
+POMCP and SARSOP at $\crev=10$ on seeds 2000--2499. POMCP kept its tuned
+settings and used a separate search random stream. At 10{,}000 simulations it
+trailed the exact planner by 6.21 [2.64, 9.95], 12.36 [6.81, 17.42], and
+13.92 [9.15, 19.03] with immediate, default, and fixed three-step replies.
+SARSOP matched the exact planner's undiscounted reward on all 1{,}500 episodes,
+and exact probability propagation through the saved SARSOP policies recovered
+the optimal expected reward within $10^{-10}$ in each setting. SARSOP took
+0.27--67.39\,s of solver wall time, including model loading and policy export.
+
+\textbf{Scaling.} POMCP at 1{,}000 simulations used the shortest-route rollout
+and $c=10$ selected on the seven-node map. The mean paired gaps (POMCP minus
+exact) were $-28.09$ [$-33.80$, $-22.72$], $-28.81$ [$-35.05$, $-23.15$], and
+$-32.24$ [$-39.38$, $-25.38$] at 20, 50 and 100 nodes, with intervals that
+resample layouts and shared scenario seeds. The heuristic intervals in the main
+text resample episodes, not graphs. Myopic VOI needs no table; all its
+decisions in 200 episodes take 0.12--1.6\,s per graph, less than the planner's
+setup alone. In the 50-node SARSOP pilot (graph 0), both policies averaged
+21.425 reward with 82 correct deliveries; the flat model had 42{,}365 states,
+and at $\gamma=0.9999$ the final bounds [20.9179, 20.9762] contained the exact
+discounted value of 20.9185.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{scaling.png}
+\caption{Left: mean reward (95\% CI, 2{,}000 episodes per bar) by policy and graph
+size. Right: exact-planner setup time against states visited, one point per graph.}
+\label{fig:scaling}
+\end{figure}
+
+\section{Lateness and urgency details}
+\label{app:lateness}
+% Source: results/lateness/{summary,episodes}.csv.
+\begin{table}[htbp]
+\centering
+\caption{Share of exact-planner episodes that query at the hedge point, by
+lateness cost $c_\ell$ (500 episodes per entry).}
+\label{tab:lateness}
+\small
+\begin{tabular}{llcccc}
+\toprule
+Delay & $\crev$ & $c_\ell=0$ & 1 & 2 & 4 \\
+\midrule
+Immediate & 0 / 10 / 20 & 1 / 1 / 1 & 0 / 1 / 1 & 0 / 0 / 1 & 0 / 0 / 0 \\
+Default   & 0 / 10 / 20 & .35 / .35 / .59 & .35 / .35 / .35 & .35 / .35 / .35 & .35 / .35 / .35 \\
+Fixed 3   & 0 / 10 / 20 & 0 / .71 / .71 & 0 / 0 / .71 & 0 / 0 / 0 & 0 / 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under default delays the hedge-query rate stayed at 35\% at $\crev=0$ and 10,
+and fell from 59\% to 35\% at $\crev=20$. The closest any policy came to
+beating the planner across the lateness sweep is a non-significant 0.26 in the
+commitment policy's favour.
+
+% Summer follow-up: dd92024 (urgency trace audit and query-budget controls).
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{urgency_workshop.png}
+  \caption{\textbf{Urgency changes checking behavior and delivery timing.}
+    Panels A and B show the share of all episodes with a correct delivery to
+    either destination by each step. Panel C shows the share with at least
+    one visit, query, or wait with an outstanding reply at the hedge point
+    one step from J2 toward ALT. Pending status is measured before the wait
+    action. Immediate replies leave no outstanding reply at a decision.
+    Each condition uses the same 500 scenario seeds, a 20-step horizon,
+    query cost 2, and reversal cost 10. The lateness charge applies to
+    steps that end with a valid request.}
+  \label{fig:workshop-urgency}
+\end{figure}
+
+\textbf{Urgency and delayed replies.} Raising the lateness charge from 0 to 2
+reduced hedge queries from 500 to 0 of 500 episodes with immediate replies
+(Figure~\ref{fig:workshop-urgency}). With default delays, 352 of 500 episodes
+visited the hedge and 175 queried there at either charge; episodes with a
+pending-reply wait at the hedge changed from 215 to 214. Under immediate
+replies, correct deliveries by step 10 rose from 193 to 224, while correct
+deliveries by the 20-step horizon fell from 274 to 257 (the step-10
+comparison is exploratory). Under default delays, 180 episodes delivered
+correctly by step 10 in each setting, and correct deliveries by the horizon
+changed from 241 to 240.
+
+\textbf{One-query control.} In a separate exact comparison at J2 ($t=2$, query
+cost 5 and lateness charge 4), we matched two reply-delay laws on mean delay
+and on the probability of replying within one or two steps. The exact planner
+moved toward J3 under law~A and queried under law~B when multiple queries were
+available. With a one-query budget that allowed the query to be deferred,
+moving toward J3 was optimal under both laws, with the J4--ALT detour open or
+removed. In the corresponding one-query rollouts with a shared route to J2, the
+outcome-aware commitment rule with an information-age fallback matched a fixed
+J2 query on reward, query count, and terminal outcome in all 2{,}000 paired
+episodes.
 
 \section{Commitment rule and additional experiments}
 \label{app:commitment-experiments}
@@ -812,18 +776,21 @@ Default & 20 & 7.498 [2.426, 12.661] & 0.000 [0.000, 0.000] \\
 The ablation sets the reversal charge to zero in $\Delta_z(t)$ and retains
 the charge paid during the episode. Both arms of the outcome-aware ablation
 retain the terminal-loss term. All other settings with the fallback had
-zero paired reward difference in both versions. With the fallback disabled,
-the outcome-aware ablation had zero paired reward difference in all nine
-settings.
+zero paired reward difference in both versions. With immediate replies at
+$\crev=10,20$, the reversal term increased mean queries from 1.432 to 1.752
+per episode. With the fallback disabled, the outcome-aware ablation had zero
+paired reward difference in all nine settings.
 
 % Source: 0e8e325 results/sensitivity/summary.csv.
 \paragraph{Sensitivity.}
 We varied one factor at a time using 200 matched seeds per level at
 default reply delays and reversal cost 10. The levels were request
 change-rate multipliers $0.5,1,2$, query costs $0.5,2,5$, segment lengths
-$2,3,5$, and horizons $15,20,30$. The outcome-aware rule's mean reward went
-from 43.965 to $-3.865$ across the change-rate range. At segment length five
-it earned $-4.010$ versus 31.450 for the exact planner. At query cost five,
-it matched Info-age-3 at 3.275. These runs use a single graph topology.
+$2,3,5$, and horizons $15,20,30$. The exact planner had higher mean reward
+than the outcome-aware rule at every level (36.440 vs.\ 19.635 at the nominal
+setting). The outcome-aware rule's mean reward went from 43.965 to $-3.865$
+across the change-rate range. At segment length five it earned $-4.010$ versus
+31.450 for the exact planner. At query cost five, it matched Info-age-3 at
+3.275. These runs use a single graph topology.
 
 \end{document}
