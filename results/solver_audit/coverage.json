@@ -1,0 +1,49 @@
+{
+  "archived_main_grid": {
+    "first_seed": 1000,
+    "last_seed": 1499,
+    "raw_episodes": {
+      "belief_planner": 4500,
+      "pomcp_to_ed_100": 4500,
+      "pomcp_to_ed_1000": 4500,
+      "pomcp_to_ed_10000": 4500,
+      "sarsop_10s": 4500,
+      "sarsop_60s": 4500,
+      "despot_to_ed_100": 4500,
+      "despot_mode_mdp_1000": 1500
+    },
+    "complete_cells": {
+      "belief_planner": 9,
+      "pomcp_to_ed_100": 9,
+      "pomcp_to_ed_1000": 9,
+      "pomcp_to_ed_10000": 9,
+      "sarsop_10s": 9,
+      "sarsop_60s": 9,
+      "despot_to_ed_100": 9,
+      "despot_mode_mdp_1000": 3
+    }
+  },
+  "fresh_confirmation": {
+    "first_seed": 2000,
+    "last_seed": 2499,
+    "raw_episodes": {
+      "belief_planner": 1500,
+      "pomcp_to_ed_1000": 1500,
+      "pomcp_to_ed_10000": 1500,
+      "sarsop_60s": 1500
+    },
+    "complete_cells": {
+      "belief_planner": 3,
+      "pomcp_to_ed_1000": 3,
+      "pomcp_to_ed_10000": 3,
+      "sarsop_60s": 3
+    }
+  },
+  "despot_raw_episodes_available": true,
+  "archived_sarsop_bounds": {
+    "runs": 18,
+    "exact_values_recomputed": 9,
+    "within_printed_precision": 18,
+    "within_unadjusted_reported_bounds": 8
+  }
+}

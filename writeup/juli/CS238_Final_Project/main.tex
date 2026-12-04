@@ -234,7 +234,7 @@ export each setting as a flat POMDP with state (time, position, status,
 pending reply), which has 1{,}274--4{,}955 reachable states, 9 actions (illegal
 actions cost 1{,}000) and 4 observations. A test propagates the exact planner's
 policy through this model without sampling and recovers its value to
-$10^{-9}$, so the two are the same POMDP. SARSOP needs a discount below 1, so we
+within $10^{-9}$. SARSOP needs a discount below 1, so we
 use $\gamma=0.9999$, which changes any return by under 0.2\%. We run the reference
 solver with 10\,s and 60\,s limits.
 
@@ -242,7 +242,10 @@ solver with 10\,s and 60\,s limits.
 action--observation histories with UCB1. Because the exact belief is known
 (Lemma~\ref{lem:belief}), we sample each simulation's root state from it
 exactly, so there is no particle deprivation. The rollout moves along a shortest
-route to ED.
+route to ED. We checked the joint distribution of current status, pending
+report status, and arrival time against the analytic model. With matched
+status and delay draws, the POMCP model also reproduced all 12{,}960 simulator
+steps in 1{,}152 scripted episodes across the three delay profiles.
 
 \textbf{DESPOT} \citep{ye2017despot} searches a sparse tree built from $K$
 sampled scenarios (a start state plus a fixed random-number stream), with
@@ -255,11 +258,14 @@ shortest-route-to-ED default policy or the paper's mode-MDP default policy.
 
 \textbf{Tuning.} Each online solver is tuned separately for each budget, on
 seeds 0--199 at the default delay and $\crev=10$, disjoint from the evaluation
-seeds. For POMCP we pick the UCB constant $c\in\{1,3,10,30,100,300\}$ and the
-rollout. For DESPOT we pick $\lambda\in\{0,0.01,0.1,1,10\}$, the set used in the
-paper, and the default policy. A constant tuned at one POMCP budget does not
-transfer. The best $c$ is 100 at 100 and 10{,}000 simulations, but 10 at 1{,}000,
-and with $c=10$, 10{,}000 simulations scored no better than 1{,}000.
+seeds. POMCP uses $c\in\{1,3,10,30,100,300\}$ with either a uniform random or
+shortest-route-to-ED rollout. The original 10{,}000-simulation tuning used
+five shortest-route settings, including $c=160$. A follow-up on the same
+tuning seeds completed the eight missing configurations, for 13 in total.
+The shortest-route rollout with $c=100$ still had the highest mean reward
+(23.195). The best $c$ at 100 and 1{,}000 simulations was 100 and 10,
+respectively. For DESPOT we pick $\lambda\in\{0,0.01,0.1,1,10\}$ and the
+default policy.
 
 % ============================================================================
 \section{Experimental setup}
@@ -370,14 +376,14 @@ solve time. The exact planner builds its table once, in 0.06--0.32\,s.}
 \label{fig:solvers}
 \end{figure}
 
-Figure~\ref{fig:solvers} summarizes the comparison. \textbf{SARSOP} finds the
-optimal policy. All 18 of its runs bracket the exact discounted optimum. With
-immediate replies it closes the bound gap in 0.1--0.2\,s. With delayed replies,
-after 60\,s the gap is at most 1.63 and is fully closed in only one of the six
-settings. Scored undiscounted, its 60\,s policies earn exactly the planner's
-reward on every episode in 8 of 9 settings. The ninth (default delay,
-$\crev=10$) differs by $-0.49$ [$-1.22$, $0.00$]. The exact planner reaches the
-same policy in 62--319\,ms and certifies that it is optimal.
+Figure~\ref{fig:solvers} summarizes the original comparison. All 18
+\textbf{SARSOP} runs bracket the exact discounted optimum at the precision
+reported by APPL. With immediate replies the solver closes the bound gap
+in 0.1--0.2\,s. With delayed replies the gap is at most 1.63 after 60\,s.
+The 60\,s policies match the exact planner's undiscounted reward on all 500
+episodes in eight of nine settings. The mean paired gap in the remaining
+setting (default delay, $\crev=10$) is $-0.49$ [$-1.22$, $0.00$].
+The exact planner builds its policy in 62--319\,ms.
 
 \textbf{DESPOT} with 100 explorations per decision comes within 1.4--5.3 reward
 of the planner in all 9 settings. The gap is significant in 4 of them, at
@@ -389,7 +395,10 @@ future never needs to query. The paper's mode-MDP default policy has the
 opposite problem. It acts on the most likely \emph{hidden} status of the sampled
 scenarios, so its ``lower bound'' (38.7 at the same root) exceeds the true
 optimum. \citet{ye2017despot} note that such scenario-based policies can overfit.
-\pending{DESPOT at 1{,}000 explorations (reversal cost 10, three delay profiles), from results/despot/episodes.csv.}
+At 1{,}000 explorations and $\crev=10$, the mean paired gaps to the exact
+planner were $-3.32$ [$-6.94$, $0.47$] with immediate replies, $-1.01$
+[$-4.84$, $3.10$] with default delays, and $-5.87$ [$-9.28$, $-2.58$] with
+fixed three-step delays.
 
 \textbf{POMCP} improves with budget but stays well below the planner. The gap
 is significant in all 27 (budget, setting) pairs. At 10{,}000 simulations per
@@ -403,6 +412,32 @@ sparsely rewarded information-gathering plans with delayed observations are a
 known hard case for sample-based tree search. DESPOT's scenario-based bounds
 handle them better than POMCP's rollouts, but neither matches enumerating the
 compact statistic.
+
+% Source: results/solver_audit/paired_vs_despot.csv.
+\textbf{Direct paired comparison.} With $\crev=10$, the mean gaps for
+POMCP (10{,}000 simulations) minus DESPOT (1{,}000 explorations) were
+$-1.80$ [$-6.54$, $2.96$], $-6.25$ [$-10.62$, $-2.10$], and
+$-9.38$ [$-15.14$, $-3.90$] for immediate, default, and fixed three-step
+delays, respectively. The corresponding gaps for SARSOP (60\,s search
+cap) minus DESPOT were $3.32$
+[$-0.47$, $6.94$], $0.52$ [$-3.60$, $4.47$], and $5.87$ [$2.58$, $9.28$].
+Each contrast uses the same 500 paired scenarios and the respective
+solver's budget convention.
+
+% Source: results/solver_audit/fresh_confirmation.csv and
+% results/solver_audit/confirmation/sarsop_solve_metadata.json.
+\textbf{Fresh-seed confirmation.} We repeated the seven-node comparison
+for POMCP and SARSOP at $\crev=10$ with 500 new paired scenarios per delay
+profile (seeds 2000--2499). POMCP kept its original tuned settings and used
+a separate search random stream. At 10{,}000 simulations per decision, it
+trailed the exact planner by 6.21 [2.64, 9.95], 12.36 [6.81, 17.42], and
+13.92 [9.15, 19.03] reward with immediate, default, and fixed three-step
+replies, respectively (95\% paired bootstrap intervals). SARSOP matched the
+exact planner's undiscounted reward on all 1{,}500 episodes. Exact
+probability propagation through the saved SARSOP policies also recovered
+the optimal expected reward within $10^{-10}$ in each of the three settings.
+SARSOP used a 60\,s search cap and took 0.27--67.39\,s of solver wall time,
+including model loading and policy export.
 
 \subsection{Scaling to larger hospital graphs}
 % Sources: results/scaling/{graphs,summary,episodes}.csv; scaling.png from scaling/plot.py.
@@ -455,8 +490,8 @@ exact planner's undiscounted reward on all 200 paired episodes. Both averaged
 21.425 reward and made 82 correct deliveries. The flat model had 42{,}365
 states. The solver reached its 60\,s search cap and took 260\,s of wall time
 including model loading and policy export. The exported policy occupied
-3.03\,GiB. At $\gamma=0.9999$, its reported initial bounds [20.9179, 20.9762]
-contained the exact discounted value of 20.9185.
+3.03\,GiB. At $\gamma=0.9999$, the final bounds at the initial belief
+[20.9179, 20.9762] contained the exact discounted value of 20.9185.
 % Pending on the scaling layouts: POMCP at 10,000 simulations and DESPOT at
 % 100 explorations. The SARSOP result above is a single-layout pilot.
 
