@@ -1,8 +1,24 @@
-# CS238 Final Project
+# To Check or Not to Check? Commitment-Aware Task Verification for Hospital Delivery Robots
 
-## To Check or Not to Check? Commitment-Aware Task Verification for Hospital Delivery Robots
+Juli Huang, Jolie Li, Summer Li (Stanford University). CS 238 (Decision Making under Uncertainty)
+final project, Autumn 2026. [Report (PDF)](writeup/juli/CS238_Final_Project/main.pdf)
 
-This project studies when a hospital delivery robot should verify that its task is still valid. A request may stay active, be redirected to another unit, or become invalid while the robot travels. Each verification costs something, and its reply arrives after a delay. The reply reports the request's status at the time the query was sent. The central question is whether verification decisions improve when they account for an upcoming commitment segment, where turning back is expensive.
+A hospital delivery robot is carrying medication to the emergency department when the request is
+redirected to another unit or cancelled. The robot can ask, but asking costs time, and the answer
+arrives late and describes the request as it was when the robot asked. Checking too often wastes
+time; checking too late can commit the robot to an elevator ride that is expensive to undo. We model
+this as a POMDP with delayed, timestamped status reports and a costly-to-reverse commitment segment.
+
+![Episode reward of each solver relative to the exact planner](writeup/juli/CS238_Final_Project/solvers.png)
+
+## Findings
+
+| Result | Evidence |
+| :--- | :--- |
+| The problem is small enough to solve exactly | The latest report, its sample time and a pending query's send time summarize the past, giving O(PH²(1+D_max)) information states |
+| The exact planner is fast | 0.06–0.32 s on the hospital map; about 7 s on 100-node random hospital graphs |
+| No heuristic or general-purpose solver significantly beats it | SARSOP matches its episode rewards in 8 of 9 settings; DESPOT trails by 1–6 reward and POMCP by 5–15, even at 10,000 simulations per decision |
+| Its optimal rule is interpretable | Check when information is old *and* a decision point is near |
 
 ## Repository layout
 
@@ -26,8 +42,7 @@ experiments/      one runner per experiment; each writes results/<experiment>/
 results/          committed outputs, one folder per experiment
 figures/          hospital graph figure
 tests/            pytest suites
-paper/            ICAPS-27 short paper (AAAI-27 template)
-writeup/          each author's sections, reports and notes
+writeup/          final report (writeup/juli/CS238_Final_Project/) and each author's sections and notes
 workshop_followup/  workshop follow-up study with its own pinned code (see its README)
 tools/            anonymized export for double-blind supplementary material
 reproduce_all.sh  tests, smoke runs, full runs, comparison tables
@@ -83,10 +98,10 @@ The [solver audit](results/solver_audit/README.md) covers direct paired DESPOT c
 
 3. Compare timings only within one machine. `results/timing/` has the six original policies timed on the machine in `ENVIRONMENT.md`; the other `decision_ms` columns came from different machines.
 
-4. Build the paper (AAAI-27 anonymous template, ICAPS short paper: 4 pages plus references):
+4. Build the report (NeurIPS 2026 style):
 
    ```bash
-   cd paper && latexmk -pdf main.tex
+   cd writeup/juli/CS238_Final_Project && latexmk -pdf main.tex
    ```
 
 5. Make an anonymized copy for supplementary material. It goes to a folder outside the repo and fails if any name, username, email or course reference remains. Nothing is uploaded.
@@ -155,3 +170,14 @@ T_Z = [[0.85, 0.10, 0.05],    # ACT can stay, be redirected, or become invalid
 These numbers are synthetic, not hospital data. `[1,0,0] T_Z^2 = [0.7225, 0.175, 0.1025]`.
 
 Reports are exact about the status at τ, and delays are independent of `z`. The robot's actions do not affect the request.
+
+## Citation
+
+```bibtex
+@misc{huang2026tocheck,
+  title  = {To Check or Not to Check? Commitment-Aware Task Verification for Hospital Delivery Robots},
+  author = {Huang, Juli and Li, Jolie and Li, Summer},
+  year   = {2026},
+  note   = {Stanford CS 238 final project. https://github.com/summerrlli/cs238-final-project}
+}
+```
