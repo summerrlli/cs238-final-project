@@ -1,0 +1,21 @@
+{
+  "flat_states": 42365,
+  "x_values": 1918,
+  "y_values": 24,
+  "actions": 12,
+  "export_s": 16.181348958984017,
+  "pomdpx_bytes": 144795612,
+  "solver_reported_s": 3.05,
+  "solve_wall_s": 12.93318458320573,
+  "peak_solver_rss_bytes": 2113568768,
+  "lower_bound": 20.9185,
+  "upper_bound": 20.9191,
+  "discounted_exact_value": 20.918534012951277,
+  "time_to_optimal_lb_s": 2.91,
+  "policy_bytes": 990407,
+  "policy_load_s": 0.029050791868939996,
+  "alpha_vectors": 4046,
+  "episodes": 200,
+  "equal_episode_rewards": 200,
+  "mean_gap": 0.0
+}
