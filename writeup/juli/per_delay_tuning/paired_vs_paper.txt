@@ -1,0 +1,24 @@
+tuned minus paper setting, same seeds 1000-1499, paired bootstrap 95% CI (shared draws)
+immediate pomcp    100 c 0:  -0.92 [ -6.95,  +5.08]  
+immediate pomcp    100 c10:  +4.10 [ -1.77,  +9.86]  
+immediate pomcp    100 c20:  +2.36 [ -3.24,  +7.96]  
+immediate pomcp   1000 c 0: +14.41 [ +8.50, +20.00] *
+immediate pomcp   1000 c10: +13.18 [ +7.40, +18.76] *
+immediate pomcp   1000 c20: +13.60 [ +8.49, +18.77] *
+immediate despot   100 c 0:  +0.31 [ +0.00,  +0.83] *
+immediate despot   100 c10:  -0.28 [ -0.94,  +0.08]  
+immediate despot   100 c20:  -0.46 [ -1.21,  +0.03]  
+immediate despot  1000 c10:  -0.48 [ -4.20,  +3.14]  
+fixed_3   pomcp    100 c 0:  +4.78 [ -1.30, +10.66]  
+fixed_3   pomcp    100 c10:  -6.18 [-12.43,  -0.17] *
+fixed_3   pomcp    100 c20:  -0.91 [ -6.16,  +4.07]  
+fixed_3   pomcp   1000 c 0:  +4.93 [ -0.61, +10.29]  
+fixed_3   pomcp   1000 c10:  +1.42 [ -3.31,  +6.16]  
+fixed_3   pomcp   1000 c20:  +2.21 [ -2.69,  +6.91]  
+fixed_3   pomcp  10000 c 0:  +1.29 [ -2.67,  +5.48]  
+fixed_3   pomcp  10000 c10:  -2.68 [ -6.42,  +1.10]  
+fixed_3   pomcp  10000 c20:  -0.97 [ -4.62,  +2.63]  
+fixed_3   despot   100 c 0:  +2.24 [ -2.01,  +6.57]  
+fixed_3   despot   100 c10:  +2.13 [ -1.48,  +5.83]  
+fixed_3   despot   100 c20:  +1.04 [ -2.68,  +4.81]  
+fixed_3   despot  1000 c10:  +0.42 [ -0.99,  +1.92]  
